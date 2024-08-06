@@ -1,31 +1,31 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net6.0-windows</TargetFramework>
-    <RootNamespace>ProductBrowser</RootNamespace>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-  </PropertyGroup>
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net6.0-windows</TargetFramework>
+        <RootNamespace>ProductBrowser</RootNamespace>
+        <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0" />
-    <PackageReference Include="System.Resources.Extensions" Version="6.0.0" />
-    <PackageReference Include="System.Windows.Extensions" Version="6.0.0" />
-    <PackageReference Include="WixToolset.Dtf.Compression" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Compression.Cab" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Compression.Zip" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Resources" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Linq" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Package" Version="5.0.1" />
-  </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0"/>
+        <PackageReference Include="System.Resources.Extensions" Version="6.0.0"/>
+        <PackageReference Include="System.Windows.Extensions" Version="6.0.0"/>
+        <PackageReference Include="WixToolset.Dtf.Compression" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Compression.Cab" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Compression.Zip" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Resources" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Linq" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Package" Version="5.0.1"/>
+    </ItemGroup>
 
-  <ItemGroup>
-    <Reference Include="System.Windows.Forms">
-      <HintPath>C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\6.0.30\ref\net6.0\System.Windows.Forms.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Windows.Forms.Primitives">
-      <HintPath>C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\6.0.30\ref\net6.0\System.Windows.Forms.Primitives.dll</HintPath>
-    </Reference>
-  </ItemGroup>
+    <ItemGroup>
+        <Reference Include="System.Windows.Forms">
+            <HintPath>C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\6.0.30\ref\net6.0\System.Windows.Forms.dll</HintPath>
+        </Reference>
+        <Reference Include="System.Windows.Forms.Primitives">
+            <HintPath>C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\6.0.30\ref\net6.0\System.Windows.Forms.Primitives.dll</HintPath>
+        </Reference>
+    </ItemGroup>
 </Project>

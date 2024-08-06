@@ -1,100 +1,77 @@
 ﻿using System;
 using System.Collections.Generic;
-
 using System.ComponentModel;
-using FixMissingMSI.Collections.Generic;
 
-namespace FixMissingMSI
+namespace FixMissingMSI;
+
+public class SortableBindingList<T> : BindingList<T>
 {
+	private readonly Dictionary<Type, PropertyComparer<T>> _comparers;
+	private bool _isSorted;
+	private ListSortDirection _listSortDirection;
+	private PropertyDescriptor _propertyDescriptor;
 
-    public class SortableBindingList<T> : BindingList<T>
-    {
-        private readonly Dictionary<Type, PropertyComparer<T>> comparers;
-        private bool isSorted;
-        private ListSortDirection listSortDirection;
-        private PropertyDescriptor propertyDescriptor;
+	public SortableBindingList()
+		: base(new List<T>())
+	{
+		_comparers = new Dictionary<Type, PropertyComparer<T>>();
+	}
 
-        public SortableBindingList()
-            : base(new List<T>())
-        {
-            this.comparers = new Dictionary<Type, PropertyComparer<T>>();
-        }
+	public SortableBindingList(IEnumerable<T> enumeration)
+		: base(new List<T>(enumeration))
+	{
+		_comparers = new Dictionary<Type, PropertyComparer<T>>();
+	}
 
-        public SortableBindingList(IEnumerable<T> enumeration)
-            : base(new List<T>(enumeration))
-        {
-            this.comparers = new Dictionary<Type, PropertyComparer<T>>();
-        }
+	protected override bool SupportsSortingCore => true;
 
-        protected override bool SupportsSortingCore
-        {
-            get { return true; }
-        }
+	protected override bool IsSortedCore => _isSorted;
 
-        protected override bool IsSortedCore
-        {
-            get { return this.isSorted; }
-        }
+	protected override PropertyDescriptor SortPropertyCore => _propertyDescriptor;
 
-        protected override PropertyDescriptor SortPropertyCore
-        {
-            get { return this.propertyDescriptor; }
-        }
+	protected override ListSortDirection SortDirectionCore => _listSortDirection;
 
-        protected override ListSortDirection SortDirectionCore
-        {
-            get { return this.listSortDirection; }
-        }
+	protected override bool SupportsSearchingCore => true;
 
-        protected override bool SupportsSearchingCore
-        {
-            get { return true; }
-        }
+	protected override void ApplySortCore(PropertyDescriptor property, ListSortDirection direction)
+	{
+		var itemsList = (List<T>)Items;
 
-        protected override void ApplySortCore(PropertyDescriptor property, ListSortDirection direction)
-        {
-            List<T> itemsList = (List<T>)this.Items;
+		var propertyType = property.PropertyType;
+		if (!_comparers.TryGetValue(propertyType, out var comparer))
+		{
+			comparer = new PropertyComparer<T>(property, direction);
+			_comparers.Add(propertyType, comparer);
+		}
 
-            Type propertyType = property.PropertyType;
-            PropertyComparer<T> comparer;
-            if (!this.comparers.TryGetValue(propertyType, out comparer))
-            {
-                comparer = new PropertyComparer<T>(property, direction);
-                this.comparers.Add(propertyType, comparer);
-            }
+		comparer.SetPropertyAndDirection(property, direction);
+		itemsList.Sort(comparer);
 
-            comparer.SetPropertyAndDirection(property, direction);
-            itemsList.Sort(comparer);
+		_propertyDescriptor = property;
+		_listSortDirection = direction;
+		_isSorted = true;
 
-            this.propertyDescriptor = property;
-            this.listSortDirection = direction;
-            this.isSorted = true;
+		OnListChanged(new ListChangedEventArgs(ListChangedType.Reset, -1));
+	}
 
-            this.OnListChanged(new ListChangedEventArgs(ListChangedType.Reset, -1));
-        }
+	protected override void RemoveSortCore()
+	{
+		_isSorted = false;
+		_propertyDescriptor = base.SortPropertyCore;
+		_listSortDirection = base.SortDirectionCore;
 
-        protected override void RemoveSortCore()
-        {
-            this.isSorted = false;
-            this.propertyDescriptor = base.SortPropertyCore;
-            this.listSortDirection = base.SortDirectionCore;
+		OnListChanged(new ListChangedEventArgs(ListChangedType.Reset, -1));
+	}
 
-            this.OnListChanged(new ListChangedEventArgs(ListChangedType.Reset, -1));
-        }
+	protected override int FindCore(PropertyDescriptor property, object key)
+	{
+		var count = Count;
+		for (var i = 0; i < count; ++i)
+		{
+			var element = this[i];
+			if (property.GetValue(element).Equals(key)) return i;
+		}
 
-        protected override int FindCore(PropertyDescriptor property, object key)
-        {
-            int count = this.Count;
-            for (int i = 0; i < count; ++i)
-            {
-                T element = this[i];
-                if (property.GetValue(element).Equals(key))
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
-    }
+		return -1;
+	}
 }

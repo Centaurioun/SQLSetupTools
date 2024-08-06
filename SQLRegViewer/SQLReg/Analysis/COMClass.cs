@@ -1,275 +1,225 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-
 using System.IO;
+using System.Linq;
 using Microsoft.Win32;
 
-namespace SQLReg.Analysis
+namespace SQLReg.Analysis;
+
+public class ComClass
 {
-    public class COMClass
-    {
+	public static void Add()
+	{
+		var sumSqlProduct = Controller.SumSqlProduct;
 
-        public static void Add()
-        {
-            var sumSQLProduct = Controller.sumSQLProduct;
+		var foundClsid = new HashSet<string>();
+		var foundTypeLib = new HashSet<string>();
+		var foundProgId = new HashSet<string>();
 
-            HashSet<string> foundCLSID = new HashSet<string>();
-            HashSet<string> foundTypeLib = new HashSet<string>();
-            HashSet<string> foundProgID = new HashSet<string>();
+		string[] hives = { "HKEY_CLASSES_ROOT", "HKEY_CLASSES_ROOT\\Wow6432Node" };
 
-            string[] hives = new string[] { "HKEY_CLASSES_ROOT", "HKEY_CLASSES_ROOT\\Wow6432Node" };
+		foreach (var hiveRoot in hives)
+		{
+			/*******************************************************************/
+			/*
+			 HKEY_CLASSES_ROOT\CLSID
+			 */
+			/*******************************************************************/
+			var cnt = 0;
+			Controller.UpdateProgress(@"Scanning " + hiveRoot, true);
 
-            foreach (string hiveRoot in hives)
-            {
-
-                /*******************************************************************/
-                /*
-                 HKEY_CLASSES_ROOT\CLSID
-                 */
-                /*******************************************************************/
-                int cnt = 0;
-                subKey sbk = new subKey("InProcServer32", "");
-                Controller.UpdateProgress(@"Scanning " + hiveRoot,true);
-                
-                //RegHive reghive = new RegHive(hiveRoot + @"\CLSID", sbk);
-                RegHive reghive = Controller.regHives[hiveRoot+@"\CLSID"];
+			//RegHive reghive = new RegHive(hiveRoot + @"\CLSID", sbk);
+			var reghive = Controller.RegHives[hiveRoot + @"\CLSID"];
 
 
-                Logger.LogMsg("reghive.propertyMap:" + reghive.propertyMap.Count);
+			Logger.LogMsg("reghive.propertyMap:" + reghive.PropertyMap.Count);
 
-                foreach (KeyValuePair<string, List<string>> kv in reghive.propertyMap)
-                {
-                    //Ignore those like:C:\Program Files\Common Files\Microsoft Shared\VS7Debug\pdm.dll
-                    if (kv.Key.ToLower().Contains("microsoft shared")) continue;
-                 //   foreach (SQLProduct sql in sqlProducts)
-                    {
-                        try
-                        {
-                            if (sumSQLProduct.files_EXE_DLL.Contains(Path.GetFileName(kv.Key).ToLower()))
-                            {
-                                foreach (string path in kv.Value)
-                                {
-                                    if (!Controller.sqlRegKeys.ContainsKey(path))
-                                    {
-                                        cnt++;
-                                        Controller.sqlRegKeys.Add(path, new Reason(SourceType.FromMSI_File, kv.Key));
-                                   
-                                    }
+			foreach (var kv in reghive.PropertyMap)
+			{
+				//Ignore those like:C:\Program Files\Common Files\Microsoft Shared\VS7Debug\pdm.dll
+				if (kv.Key.Contains("microsoft shared")) continue;
+				//   foreach (SQLProduct sql in sqlProducts)
+				{
+					try
+					{
+						if (sumSqlProduct.FilesExeDll.Contains(Path.GetFileName(kv.Key)))
+							foreach (var path in kv.Value)
+							{
+								if (!Controller.SqlRegKeys.ContainsKey(path))
+								{
+									cnt++;
+									Controller.SqlRegKeys.Add(path, new Reason(SourceType.FromMsiFile, kv.Key));
+								}
 
-                                    //HKEY_CLASSES_ROOT\CLSID\{FE2D84B0-BBD5-4EC6-9A74-EE1C55148D78}\TypeLib
-                                    string typeLibKey = path + "\\TypeLib";
-                                    if (RegHelper.IsKeyExist(typeLibKey))
-                                    {
-                                        RegKey rk = new RegKey(typeLibKey, "");
-                                        if (rk.Properties.ContainsKey("(Default)"))
-                                        {
-                                            if (!foundTypeLib.Contains(rk.Properties["(Default)"][1].ToString()))
-                                                foundTypeLib.Add(rk.Properties["(Default)"][1].ToString());
-                                        }
-                                    }
+								//HKEY_CLASSES_ROOT\CLSID\{FE2D84B0-BBD5-4EC6-9A74-EE1C55148D78}\TypeLib
+								var typeLibKey = path + "\\TypeLib";
+								if (RegHelper.IsKeyExist(typeLibKey))
+								{
+									var rk = new RegKey(typeLibKey, "");
+									if (rk.Properties.TryGetValue("(Default)", out var property))
+										foundTypeLib.Add(property[1]);
+								}
 
-                                    //HKEY_CLASSES_ROOT\CLSID\{02E7E69E-E80A-48E3-8B1D-6448C25B1710}\ProgID
-                                    string progIDKey = path + "\\ProgID";
-                                    if (RegHelper.IsKeyExist(progIDKey))
-                                    {
-                                        RegKey rk = new RegKey(progIDKey, "");
-                                        if (rk.Properties.ContainsKey("(Default)"))
-                                        {
-                                            if (!foundProgID.Contains(rk.Properties["(Default)"][1].ToString()))
-                                                foundProgID.Add(rk.Properties["(Default)"][1].ToString());
-                                        }
+								//HKEY_CLASSES_ROOT\CLSID\{02E7E69E-E80A-48E3-8B1D-6448C25B1710}\ProgID
+								var progIdKey = path + "\\ProgID";
+								if (RegHelper.IsKeyExist(progIdKey))
+								{
+									var rk = new RegKey(progIdKey, "");
+									if (rk.Properties.TryGetValue("(Default)", out var property))
+										foundProgId.Add(property[1]);
+								}
 
+								var idx = path.IndexOf("CLSID\\", StringComparison.Ordinal) + 6;
+								var clsid = path.Substring(idx, 38);
 
-                                    }
+								foundClsid.Add(clsid);
+							}
+					}
+					catch (Exception ex)
+					{
+						Logger.LogError(ex.Message);
+					}
+				} //foreach SQL products
+			}
 
-                                    int idx = path.IndexOf("CLSID\\") + 6;
-                                    string CLSID = path.Substring(idx, 38);
+			Controller.UpdateProgress(reghive.HivePath + " Add keys:" + cnt, true);
 
-                                    if (!foundCLSID.Contains(CLSID)) foundCLSID.Add(CLSID);
+			/*******************************************************************/
+			/*
+			 HKEY_CLASSES_ROOT\TypeLib
+			 */
+			/*******************************************************************/
+			cnt = 0;
+			Controller.UpdateProgress(@"Scanning " + hiveRoot, true);
+			//reghive = new RegHive(hiveRoot + @"\TypeLib");
+			reghive = Controller.RegHives[hiveRoot + @"\TypeLib"];
 
+			string[] winxx = { "win32", "win64" };
+			foreach (var rk in reghive.RegKeys)
+			foreach (var win in winxx)
+			{
+				var fullpath = RegHelper.FindSubKey(rk.Path, win, 4);
+				if (!string.IsNullOrEmpty(fullpath))
+				{
+					//we find one
+					var subrk = new RegKey(fullpath, "");
+					if (subrk.Properties.TryGetValue("(Default)", out var property))
+						try
+						{
+							var file = property[1];
+							var name = Path.GetFileName(file);
 
-                                }
-                               
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            Logger.LogError(ex.Message);
-                        }
-                      
-                    } //foreach SQL products
-                }
+							if (file.Contains("microsoft shared")) continue;
+							if (sumSqlProduct.FilesExeDll.Contains(name))
+							{
+								if (!Controller.SqlRegKeys.ContainsKey(rk.Path))
+								{
+									Controller.SqlRegKeys.Add(rk.Path, new Reason(SourceType.FromMsiFile, file));
+									cnt++;
+								}
 
-                Controller.UpdateProgress(reghive.hivePath+" Add keys:" + cnt, true);
+								foundTypeLib.Add(rk.Leaf);
+							}
+						}
+						catch (Exception)
+						{
+							// ignored
+						}
+				} //if
+			} //foreach winxx
 
-                /*******************************************************************/
-                /*
-                 HKEY_CLASSES_ROOT\TypeLib
-                 */
-                /*******************************************************************/
-                cnt = 0;
-                Controller.UpdateProgress(@"Scanning " + hiveRoot,true);
-                //reghive = new RegHive(hiveRoot + @"\TypeLib");
-                 reghive = Controller.regHives[hiveRoot + @"\TypeLib"];
+			//foreach
+			Controller.UpdateProgress(reghive.HivePath + " Add keys:" + cnt, true);
 
-                string[] winxx = new string[] { "win32", "win64" };
-                foreach (RegKey rk in reghive.regKeys)
-                {
-                    foreach (string win in winxx)
-                    {
-                        string fullpath = RegHelper.FindSubKey(rk.Path, win, 4);
-                        if (!string.IsNullOrEmpty(fullpath))
-                        {
-                            //we find one
+			//now check ProdID
+			//HKEY_CLASSES_ROOT\DTS.ConnectionManagerOlap.5\CLSID
 
-                            RegKey subrk = new RegKey(fullpath, "");
-                            if (subrk.Properties.ContainsKey("(Default)"))
-                            {
-                                try
-                                {
-                                    string file = subrk.Properties["(Default)"][1].ToLower();
-                                    string name = Path.GetFileName(file);
+			//.this require .NET 45. so comment it
+			//  RegistryKey hkcr = RegistryKey.OpenBaseKey(RegistryHive.ClassesRoot, RegistryView.Registry64);
 
-                                    if (file.Contains("microsoft shared")) continue;
-                                        if (sumSQLProduct.files_EXE_DLL.Contains(name))
-                                        {
-                                            if (!Controller.sqlRegKeys.ContainsKey(rk.Path))
-                                            {
-                                                Controller.sqlRegKeys.Add(rk.Path,new Reason(SourceType.FromMSI_File, file));
-                                                cnt++;
-                                           
-                                        }
-                                            if (!foundTypeLib.Contains(rk.leaf)) foundTypeLib.Add(rk.leaf);
+			var hkcr = RegistryExtensions.OpenBaseKey(RegistryHive.ClassesRoot,
+				RegistryExtensions.RegistryHiveType.X64);
 
-                                        }
-                                 
+			var allnames = hkcr.GetSubKeyNames();
+			cnt = 0;
+			foreach (var s in allnames)
+			{
+				var sub = hiveRoot + "\\" + s;
+				var subkey = hkcr.OpenSubKey(s);
 
-                                }
-                                catch (Exception ex) { }
-                            }
-                        }//if
-                    }//foreach winxx
-                }//foreach
+				if (subkey == null) continue;
+				var subnames = subkey.GetSubKeyNames();
+				if (subnames.Contains("CLSID") || subnames.Contains("Clsid"))
+				{
+					var result = RegHelper.GetValueForProperty(sub + "\\CLSID", "");
+					if (foundClsid.Contains(result))
+						//we find one
+						if (!Controller.SqlRegKeys.ContainsKey(sub))
+						{
+							Controller.SqlRegKeys.Add(sub, new Reason(SourceType.ComClass, result, "CLSID:" + result));
+							cnt++;
+						}
+				}
+			}
 
-                Controller.UpdateProgress(reghive.hivePath + " Add keys:" + cnt, true);
+			Controller.UpdateProgress("HKEY_CLASSES_ROOT\\ProdID Add keys:" + cnt, true);
 
-                //now check ProdID
-                //HKEY_CLASSES_ROOT\DTS.ConnectionManagerOlap.5\CLSID
+			//Add HKCR\ProdID
+			cnt = 0;
 
-                //.this require .NET 45. so comment it
-                //  RegistryKey hkcr = RegistryKey.OpenBaseKey(RegistryHive.ClassesRoot, RegistryView.Registry64);
+			foreach (var s in foundProgId)
+			{
+				var path = hiveRoot + "\\" + s;
+				if (Controller.SqlRegKeys.ContainsKey(path)) continue;
 
-                var hkcr = RegistryExtensions.OpenBaseKey(RegistryHive.ClassesRoot, RegistryExtensions.RegistryHiveType.X64);
+				if (RegHelper.IsKeyExist(path))
+				{
+					cnt++;
+					Controller.SqlRegKeys.Add(path, new Reason(SourceType.ComClass, s, "ProdID:" + s));
+				}
+			}
 
-                string[] allnames = hkcr.GetSubKeyNames();
-                  cnt = 0;
-                foreach (string s in allnames)
-                {
-                    string sub = hiveRoot + "\\" + s;
-                    RegistryKey subkey = hkcr.OpenSubKey(s);
+			Controller.UpdateProgress("HKEY_CLASSES_ROOT\\ProdID (from foundProgID) Add keys:" + cnt, true);
 
-                    if (subkey == null) continue;
-                    string[] subnames = subkey.GetSubKeyNames();
-                    if (subnames.Contains("CLSID") || subnames.Contains("Clsid"))
-                    {
-                        string result = RegHelper.GetValueForProperty(sub + "\\CLSID", "");
-                        if (foundCLSID.Contains(result))
-                        {
-                         
-                            //we find one
-                            if (!Controller.sqlRegKeys.ContainsKey(sub))
-                            {
-                                Controller.sqlRegKeys.Add(sub,new Reason(SourceType.COMClass,result,"CLSID:"+result));
-                               cnt++;
-                            }
-                        }
-                    }
+			//for HKEY_CLASSES_ROOT\AppID I don't know how to add it here
 
-                }
+			//
+			/********************************************************/
+			//HKEY_CLASSES_ROOT\Interface
+			/********************************************************/
+			//HKEY_CLASSES_ROOT\Interface\{33d00d41-c94f-5a61-9ab7-280dcefa0b08}\ProxyStubClsid32
 
-                Controller.UpdateProgress("HKEY_CLASSES_ROOT\\ProdID Add keys:" + cnt, true);
+			//below could have less hits...
+			Controller.UpdateProgress(@"Scanning " + hiveRoot, true);
+			//  reghive = new RegHive(hiveRoot + @"\Interface");
 
-                //Add HKCR\ProdID
-                cnt = 0;
-                
-                foreach (string s in foundProgID)
-                {
-                    string path = hiveRoot + "\\" + s;
-                    if (Controller.sqlRegKeys.ContainsKey(path)) continue;
-                    else
-                    {
-                        if (RegHelper.IsKeyExist(path))
-                        {
-                            cnt++; Controller.sqlRegKeys.Add(path,new Reason(SourceType.COMClass,s, "ProdID:" + s));
-                            
-                          
-                        }
-                    }
+			reghive = Controller.RegHives[hiveRoot + @"\Interface"];
+			cnt = 0;
 
-                }
+			foreach (var sub in reghive.SubKeys)
+				try
+				{
+					var path = hiveRoot + "\\Interface\\" + sub;
+					if (!RegHelper.IsKeyExist(path + "\\ProxyStubClsid32")) continue;
+					var rk = new RegKey(path + "\\ProxyStubClsid32", "");
+					if (rk.Properties.TryGetValue("(Default)", out var property))
+					{
+						var clsid = property[1];
+						if (foundClsid.Contains(clsid))
+							if (!Controller.SqlRegKeys.ContainsKey(path))
+							{
+								cnt++;
+								Controller.SqlRegKeys.Add(path,
+									new Reason(SourceType.ComClass, clsid, "CLSID:" + clsid));
+							}
+					}
+				}
+				catch (Exception ex)
+				{
+					Logger.LogError(ex.Message);
+				}
 
-                Controller.UpdateProgress("HKEY_CLASSES_ROOT\\ProdID (from foundProgID) Add keys:" + cnt, true);
-
-                //for HKEY_CLASSES_ROOT\AppID I don't know how to add it here
-
-                //
-                /********************************************************/
-                //HKEY_CLASSES_ROOT\Interface
-                /********************************************************/
-                //HKEY_CLASSES_ROOT\Interface\{33d00d41-c94f-5a61-9ab7-280dcefa0b08}\ProxyStubClsid32
-
-                //below could have less hits...
-                Controller.UpdateProgress(@"Scanning " + hiveRoot,true);
-                //  reghive = new RegHive(hiveRoot + @"\Interface");
-
-                reghive = Controller.regHives[hiveRoot + @"\Interface"];
-                cnt = 0;
-
-                foreach (string sub in reghive.subKeys)
-                {
-
-                    try
-                    {
-                        string path = hiveRoot + "\\Interface\\" + sub;
-                        if (!RegHelper.IsKeyExist(path + "\\ProxyStubClsid32")) continue;
-                        RegKey rk = new RegKey(path + "\\ProxyStubClsid32", "");
-                        if (rk.Properties.ContainsKey("(Default)"))
-                        {
-                            string clsid = rk.Properties["(Default)"][1];
-                            if (foundCLSID.Contains(clsid))
-                            {
-                            
-                                if (!Controller.sqlRegKeys.ContainsKey(path))
-                                {    cnt++;
-                                    Controller.sqlRegKeys.Add(path,new Reason(SourceType.COMClass,clsid,"CLSID:"+clsid));
-                                    
-                                }
-                            }
-                        }
-
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.LogError(ex.Message);
-                    }
-
-                }
-
-                Controller.UpdateProgress(reghive.hivePath+" Add keys:" + cnt, true);
-
-            }// for hiveRoot
-
-
-
-
-
-
-
-
-
-
-
-        }
-    }
+			Controller.UpdateProgress(reghive.HivePath + " Add keys:" + cnt, true);
+		} // for hiveRoot
+	}
 }

@@ -1,285 +1,250 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-using System.Windows.Forms;
-using System.Threading;
-
+using System.Collections;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
 
-namespace ProductBrowser
+namespace ProductBrowser;
+
+public partial class Form1 : Form
 {
+	private static Control _lblInfo;
+
+	private static Control _myform;
+
+	public Form1()
+	{
+		InitializeComponent();
+		Init();
+	}
+
+	public void Init()
+	{
+		_lblInfo = label1;
+		_myform = this;
+
+		label1.Visible = false;
+		label1.Text = "";
+
+		Logger.SetupLog();
+
+		Product.Init(UpdateStatus, DoneCallBack);
+		treeView1.TreeViewNodeSorter = new NodeSorter();
+
+		var ver = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+		Text = Text + "  Version " + ver.Replace(".0.0", "");
+	}
+
+	public void Start()
+	{
+		var th = new Thread(Product.Execute);
+		menuStrip1.Enabled = false; //it will be enaled in callback function
+
+		treeView1.Nodes.Clear();
+		th.Start();
+	}
+
+	public void ShowInfo(string msg)
+	{
+		_lblInfo.Text = msg;
+		//lbInfo.Refresh();
+	}
+
+	public void DoneCallBack()
+	{
+		_myform.BeginInvoke((MethodInvoker)delegate
+		{
+			var msg = "Populating TreeiView nodes...";
+			Logger.LogMsg(msg);
+			_lblInfo.Text = msg;
+			_lblInfo.Refresh();
 
 
+			treeView1.Nodes.Add(Product.Root);
 
-    public partial class Form1 : Form
-    {
+			menuStrip1.Enabled = true;
+			_lblInfo.Text = "";
+			_lblInfo.Refresh();
+			_lblInfo.Visible = false;
 
-        static Control lblInfo;
-       
-        static Control myform;
+			Logger.LogMsg("TreeView  populate done.");
+		});
+	}
 
-        public Form1()
-        {
-            InitializeComponent();
-            Init();
-        }
+	public void UpdateStatus(string msg) // string data, int colorAARRGGBB = 0)
+	{
+		if (!InvokeRequired)
+			ShowInfo(msg);
 
-        public void Init()
-        {
-            lblInfo = this.label1;
-            myform = this;
+		else
+			_lblInfo.BeginInvoke((MethodInvoker)delegate { ShowInfo(msg); });
+	}
 
-            this.label1.Visible = false;
-            this.label1.Text = "";
+	private void toolStripMenuItem1_Click(object sender, EventArgs e)
+	{
+		Form scanf = new ScanForm();
+		var r = scanf.ShowDialog();
+		if (r == DialogResult.OK)
+		{
+			label1.Visible = true;
+			label1.Text = "Scanning...may take minutes.";
+			Start();
+		}
+	}
 
-            Logger.SetupLog();
+	private void logToolStripMenuItem_Click(object sender, EventArgs e)
+	{
+		if (!File.Exists(Logger.LogFileName)) return;
+		var process = new Process();
+		process.StartInfo.FileName = "notepad.exe";
+		process.StartInfo.Arguments = Logger.LogFileName;
 
-            Product.Init(UpdateStatus, DoneCallBack);
-            treeView1.TreeViewNodeSorter = new NodeSorter();
+		process.Start();
+	}
 
-            string ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
-            this.Text = this.Text + "  Version " + ver.Replace(".0.0", "");
-
-
-        }
-
-        public class NodeSorter : System.Collections.IComparer
-        {
-            public int Compare(object x, object y)
-            {
-                TreeNode tx = (TreeNode)x;
-                TreeNode ty = (TreeNode)y;
-                if (string.Compare(tx.Name, ty.Name, StringComparison.Ordinal) > 0) return 1;
-                else if (string.Compare(tx.Name, ty.Name, StringComparison.Ordinal) == 0) return 0;
-                else return -1;
-
-            }
-        }
-        public void Start()
-        {
-            Thread th = new Thread(new ThreadStart(Product.Execute));
-            this.menuStrip1.Enabled = false; //it will be enaled in callback function
-
-            treeView1.Nodes.Clear();
-            th.Start();
-        }
-
-        public void ShowInfo(string msg)
-        {
-            lblInfo.Text = msg;
-            //lbInfo.Refresh();
-        }
-        public void DoneCallBack()
-        {
-            myform.BeginInvoke((MethodInvoker)delegate
-            {
-                string msg = "Populating TreeiView nodes...";
-                Logger.LogMsg(msg);
-                lblInfo.Text = msg;
-                lblInfo.Refresh();
+	private void exportAllToolStripMenuItem_Click(object sender, EventArgs e)
+	{
+		var dialog = new SaveFileDialog();
 
 
-                treeView1.Nodes.Add(Product.root);
+		if (dialog.ShowDialog() == DialogResult.OK)
+		{
+			var filename = dialog.FileName;
 
-                this.menuStrip1.Enabled = true;
-                lblInfo.Text = "";
-                lblInfo.Refresh();
-                lblInfo.Visible = false; 
+			if (!filename.Contains(".txt")) filename += ".txt";
+			var result = Product.GetAllNodesText();
+			if (result.Count > 0)
+			{
+				File.WriteAllLines(filename, result.ToArray());
+				MessageBox.Show("File saved to:\n" + filename, "File Saved", MessageBoxButtons.OK,
+					MessageBoxIcon.Information);
+			}
+		}
+	}
 
-                Logger.LogMsg("TreeView  populate done.");
-            });
-        }
-        public void UpdateStatus(string msg)// string data, int colorAARRGGBB = 0)
-        {
+	private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+	{
+		Close();
+	}
 
-            if (!this.InvokeRequired)
-            {
-                ShowInfo(msg);
+	private void Form1_FormClosing(object sender, FormClosingEventArgs e)
+	{
+		if (MessageBox.Show("Are you sure you want to exit?", "Exit Confirmation", MessageBoxButtons.YesNo,
+			    MessageBoxIcon.Question) == DialogResult.No) e.Cancel = true;
+	}
 
-            }
+	private void Find()
+	{
+		Form search = new FindWhat();
+		var r = search.ShowDialog();
+		if (r == DialogResult.Yes)
+			MyFind.FindResult.Node.TreeView.SelectedNode = MyFind.FindResult.Node;
+		//   if (myFind.findResult.isNodeText) this.treeView1.Focus();
+		else if (r == DialogResult.No)
+			MessageBox.Show("Key not found!", "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 
-            else
-            {
-                Form1.lblInfo.BeginInvoke((MethodInvoker)delegate
-                {
-                    ShowInfo(msg);
-                });
-            }
-        }
+		treeView1.Focus();
+	}
 
-        private void Form1_Load(object sender, EventArgs e)
-        {
-          
-        }
+	private void Form1_Shown(object sender, EventArgs e)
+	{
+		Form scanf = new ScanForm();
+		var r = scanf.ShowDialog();
+		if (r == DialogResult.OK)
+		{
+			label1.Visible = true;
+			label1.Text = "Scanning...may take minutes.";
+			Start();
+		}
+	}
 
-        private void toolStripMenuItem1_Click(object sender, EventArgs e)
-        {
-            Form scanf = new ScanForm();
-            DialogResult r = scanf.ShowDialog();
-            if (r == DialogResult.OK)
-            {
-                this.label1.Visible = true;
-                label1.Text = "Scanning...may take minutes.";
-                Start();
-            }
-        }
+	private void treeView1_AfterSelect(object sender, TreeViewEventArgs e)
+	{
+		MyFind.TreeViewSelectedNode = e.Node;
+	}
 
-        private void logToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (!File.Exists(Logger.logFileName)) return;
-            var process = new Process();
-            process.StartInfo.FileName = "notepad.exe";
-            process.StartInfo.Arguments = Logger.logFileName;
+	private void treeView1_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
+	{
+		if (e.Button == MouseButtons.Right)
+		{
+			treeView1.SelectedNode = e.Node;
+			contextMenuStrip1.Tag = e.Node;
+			contextMenuStrip1.Show(treeView1, e.Location);
+		}
+	}
 
-            process.Start();
-        }
+	private void findToolStripMenuItem1_Click(object sender, EventArgs e)
+	{
+		Find();
+	}
 
-        private void exportAllToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            System.Windows.Forms.SaveFileDialog dialog = new SaveFileDialog();
-          
-            string filename = ""; 
-            
+	private void findToolStripMenuItem_Click(object sender, EventArgs e)
+	{
+		Find();
+	}
 
-            if (dialog.ShowDialog() == DialogResult.OK)
-            {
-                filename = dialog.FileName;
+	private void findNextToolStripMenuItem_Click(object sender, EventArgs e)
+	{
+		if (!string.IsNullOrEmpty(MyFind.LastFindText))
+		{
+			var isFound = MyFind.Find(MyFind.LastFindText);
+			if (isFound)
+			{
+				MyFind.FindResult.Node.TreeView.SelectedNode = MyFind.FindResult.Node;
 
-                if (!filename.ToLower().Contains(".txt")) filename = filename + ".txt";
-                List<string> result=Product.GetAllNodesText();
-                if(result.Count>0)
-                {
-                    File.WriteAllLines(filename, result.ToArray());
-                    MessageBox.Show("File saved to:\n" + filename, "File Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-        }
+				if (MyFind.FindResult.IsNodeText) treeView1.Focus();
+			}
+			else
+			{
+				MessageBox.Show("Key not found!", "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+			}
+		}
+	}
 
-        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            this.Close();
+	private void helpToolStripMenuItem_Click(object sender, EventArgs e)
+	{
+		var ver = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+		ver = ver.Replace(".0.0", "");
 
-        }
+		MessageBox.Show(
+			"Product Browser, Version " + ver +
+			"\nA tool to list Windows Installer Products\nBy Simon Su @Microsoft, 2018.1.22", "About",
+			MessageBoxButtons.OK, MessageBoxIcon.Information);
+	}
 
-        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if (MessageBox.Show("Are you sure you want to exit?", "Exit Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
-            {
+	private void copyNodeNameToolStripMenuItem_Click(object sender, EventArgs e)
+	{
+		var text = treeView1.SelectedNode.Text;
+		if (!string.IsNullOrEmpty(text)) Clipboard.SetText(treeView1.SelectedNode.Text);
+	}
 
-                e.Cancel = true;
+	private void copyNodeAndChildrenToolStripMenuItem_Click(object sender, EventArgs e)
+	{
+		var result = Product.GetNodeAndChildren(treeView1.SelectedNode);
+		if (result.Count > 0)
+		{
+			var sb = new StringBuilder();
+			foreach (var s in result) sb.AppendLine(s);
+			Clipboard.SetText(sb.ToString());
+		}
+		else
+		{
+			Clipboard.SetText("Please select a product to copy.");
+		}
+	}
 
-            }
-        }
-
-        private void Find()
-        {
-            Form search = new FindWhat();
-            DialogResult r = search.ShowDialog();
-            if (r == DialogResult.Yes)
-            {
-                myFind.findResult.node.TreeView.SelectedNode = myFind.findResult.node;
-              
-             //   if (myFind.findResult.isNodeText) this.treeView1.Focus();
-                
-
-            }
-            else if (r == DialogResult.No)
-            {
-                MessageBox.Show("Key not found!", "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-            }
-
-            this.treeView1.Focus();
-        }
-        private void Form1_Shown(object sender, EventArgs e)
-        {
-            Form scanf = new ScanForm();
-            DialogResult r = scanf.ShowDialog();
-            if (r == DialogResult.OK)
-            {
-                this.label1.Visible = true;
-                label1.Text = "Scanning...may take minutes.";
-                Start();
-            }
-
-        }
-
-        private void treeView1_AfterSelect(object sender, TreeViewEventArgs e)
-        {
-            myFind.treeViewSelectedNode = e.Node;
-        }
-
-        private void treeView1_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
-        {
-            if (e.Button == MouseButtons.Right)
-            {
-                treeView1.SelectedNode = e.Node;
-                contextMenuStrip1.Tag = e.Node;
-                contextMenuStrip1.Show(treeView1, e.Location);
-            }
-
-        }
-
-        private void findToolStripMenuItem1_Click(object sender, EventArgs e)
-        {
-            Find();
-        }
-
-        private void findToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            Find();
-        }
-
-        private void findNextToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrEmpty(myFind.lastFindText))
-            {
-
-                bool isFound = myFind.Find(myFind.lastFindText);
-                if (isFound)
-                {
-                    myFind.findResult.node.TreeView.SelectedNode = myFind.findResult.node;
-                
-                    if (myFind.findResult.isNodeText) this.treeView1.Focus();
-                   
-                }
-                else
-                    MessageBox.Show("Key not found!", "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-
-
-            }
-        }
-
-        private void helpToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            string ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
-           ver= ver.Replace(".0.0", "");
-
-            MessageBox.Show("Product Browser, Version " + ver + "\nA tool to list Windows Installer Products\nBy Simon Su @Microsoft, 2018.1.22", "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void copyNodeNameToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            string text = treeView1.SelectedNode.Text;
-            if (!String.IsNullOrEmpty(text))
-            {
-                Clipboard.SetText(treeView1.SelectedNode.Text);
-               
-            }
-        }
-
-        private void copyNodeAndChildrenToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            List<string> result = Product.GetNodeAndChildren(treeView1.SelectedNode);
-            if (result.Count > 0)
-            {
-                StringBuilder sb = new StringBuilder();
-                foreach (string s in result) sb.AppendLine(s);
-                Clipboard.SetText(sb.ToString());
-
-            }
-            else Clipboard.SetText("Please select a product to copy.");
-        }
-    }
+	public class NodeSorter : IComparer
+	{
+		public int Compare(object x, object y)
+		{
+			var tx = (TreeNode)x;
+			var ty = (TreeNode)y;
+			if (string.Compare(tx.Name, ty.Name, StringComparison.Ordinal) > 0) return 1;
+			if (string.Compare(tx.Name, ty.Name, StringComparison.Ordinal) == 0) return 0;
+			return -1;
+		}
+	}
 }

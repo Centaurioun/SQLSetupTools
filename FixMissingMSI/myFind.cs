@@ -1,80 +1,72 @@
 ﻿using System;
-
 using System.Windows.Forms;
 
-namespace FixMissingMSI
+namespace FixMissingMSI;
+
+public static class MyFind
 {
-    public static class myFind
-    {
-        public static string lastFindText = "";
-        
-        public static DataGridView dataGridView1;
-        public static int rowIdx = 0, cellIdx = 1;
+	public static string LastFindText = "";
 
-        public static void IncreaseStep()
-        {
-            int rowCnt = dataGridView1.Rows.Count;
-            int columnsCnt = dataGridView1.ColumnCount;
-            cellIdx++;
-            if (cellIdx >= columnsCnt)
-            {
-                rowIdx++;
-                if (rowIdx >= rowCnt) rowIdx = 0;
-                cellIdx = 1; //first column is the action column,so from 1 to search
-            }
+	public static DataGridView DataGridView1;
+	public static int RowIdx, CellIdx = 1;
 
+	public static void IncreaseStep()
+	{
+		var rowCnt = DataGridView1.Rows.Count;
+		var columnsCnt = DataGridView1.ColumnCount;
+		CellIdx++;
+		if (CellIdx >= columnsCnt)
+		{
+			RowIdx++;
+			if (RowIdx >= rowCnt) RowIdx = 0;
+			CellIdx = 1; //first column is the action column,so from 1 to search
+		}
+	}
 
-        }
-        public static bool Find(string what)
-        {
-            if (lastFindText == "") return false;
-            string what_lowercase = what.ToLower();
-            int processCnt = 0;
-            int totalCells = dataGridView1.Rows.Count * (dataGridView1.ColumnCount - 1);
+	public static bool Find(string what)
+	{
+		if (LastFindText == "") return false;
+		var whatLowercase = what;
+		var processCnt = 0;
+		var totalCells = DataGridView1.Rows.Count * (DataGridView1.ColumnCount - 1);
 
-            while (true)
-            {
-                try
-                {
-                    int rowCnt = dataGridView1.Rows.Count;
-                    for (int r = rowIdx; r < rowCnt; r++)
-                    {
-                        DataGridViewRow row = dataGridView1.Rows[r];
-                        int cnt = row.Cells.Count;
-                        for (int i = cellIdx; i < cnt; i++)
-                        {
-                            processCnt++;
+		while (true)
+			try
+			{
+				var rowCnt = DataGridView1.Rows.Count;
+				for (var r = RowIdx; r < rowCnt; r++)
+				{
+					var row = DataGridView1.Rows[r];
+					var cnt = row.Cells.Count;
+					for (var i = CellIdx; i < cnt; i++)
+					{
+						processCnt++;
 
-                            if (row.Cells[i].Value != null &&
-                                row.Cells[i].Value.ToString().ToLower().Contains(what_lowercase))
-                            {
-                                rowIdx = r;
-                                cellIdx = i;
-                                dataGridView1.CurrentCell = row.Cells[i];
-                             
-                                return true;
+						if (row.Cells[i].Value != null &&
+						    row.Cells[i].Value.ToString().Contains(whatLowercase))
+						{
+							RowIdx = r;
+							CellIdx = i;
+							DataGridView1.CurrentCell = row.Cells[i];
 
-                            }
-                        }
+							return true;
+						}
+					}
 
-                        //Need to set cellIdex=1, if the first row scan doesn't have match
-                        cellIdx = 1;
-                    }
-                    //if we reach here, means it is not found to the end. need to 
-                   
-                    if (processCnt >= totalCells) break;
-                    rowIdx = 0;
-                    cellIdx = 1;
+					//Need to set cellIdex=1, if the first row scan doesn't have match
+					CellIdx = 1;
+				}
 
-                }
-                catch (Exception exc)
-                {
-                    MessageBox.Show(exc.ToString());
-                }
-            } //while true
+				//if we reach here, means it is not found to the end. need to
+				if (processCnt >= totalCells) break;
+				RowIdx = 0;
+				CellIdx = 1;
+			}
+			catch (Exception exc)
+			{
+				MessageBox.Show(exc.ToString());
+			} //while true
 
-            return false;
-        }
-    }
-
+		return false;
+	}
 }

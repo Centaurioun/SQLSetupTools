@@ -1,55 +1,39 @@
 ﻿using System;
-
 using System.Windows.Forms;
 
-namespace SQLReg
+namespace SQLReg;
+
+public partial class SearchForm : Form
 {
-    public partial class SearchForm : Form
-    {
-        public SearchForm()
-        {
-            InitializeComponent();
-            textBox1.Text = RegNode.lastFindText;
-        }
-        private void Go()
-        {
-            RegNode.lastFindText = textBox1.Text.Trim();
+	public SearchForm()
+	{
+		InitializeComponent();
+		textBox1.Text = RegNode.LastFindText;
+	}
 
-            if (!string.IsNullOrEmpty(textBox1.Text.Trim()))
-            {
+	private void Go()
+	{
+		RegNode.LastFindText = textBox1.Text.Trim();
 
-                bool isFound = RegNode.Find(textBox1.Text.Trim());
-                if (isFound)
-                {
-              
-                    this.DialogResult = DialogResult.Yes;
-                }
-                else this.DialogResult = DialogResult.No;
+		if (!string.IsNullOrEmpty(textBox1.Text.Trim()))
+		{
+			var isFound = RegNode.Find(textBox1.Text.Trim());
+			DialogResult = isFound ? DialogResult.Yes : DialogResult.No;
+		}
+	}
 
-            }
+	private void btnFindNext_Click(object sender, EventArgs e)
+	{
+		Go();
+	}
 
-        }
-        private void btnFindNext_Click(object sender, EventArgs e)
-        {
-            Go();
-         
+	private void btnCancel_Click(object sender, EventArgs e)
+	{
+		DialogResult = DialogResult.Cancel;
+	}
 
-        }
-
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.Cancel;
-        }
-
-        private void textBox1_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Enter)
-            {
-                Go();
-            }
-
-        }
-
-
-    }
+	private void textBox1_KeyDown(object sender, KeyEventArgs e)
+	{
+		if (e.KeyCode == Keys.Enter) Go();
+	}
 }

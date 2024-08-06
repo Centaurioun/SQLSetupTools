@@ -1,162 +1,162 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <ProjectGuid>{91E5D7A9-6771-4CC7-BA87-8C2C0377C7FB}</ProjectGuid>
-    <OutputType>WinExe</OutputType>
-    <RootNamespace>SQLReg</RootNamespace>
-    <TargetFramework>net6.0-windows</TargetFramework>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-  </PropertyGroup>
+    <PropertyGroup>
+        <ProjectGuid>{91E5D7A9-6771-4CC7-BA87-8C2C0377C7FB}</ProjectGuid>
+        <OutputType>WinExe</OutputType>
+        <RootNamespace>SQLReg</RootNamespace>
+        <TargetFramework>net6.0-windows</TargetFramework>
+        <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    </PropertyGroup>
 
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugType>full</DebugType>
-    <OutputPath>bin\$(Configuration)\</OutputPath>
-  </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+        <DebugType>full</DebugType>
+        <OutputPath>bin\$(Configuration)\</OutputPath>
+    </PropertyGroup>
 
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>x64</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <OutputPath>bin\$(Configuration)\</OutputPath>
-  </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+        <PlatformTarget>x64</PlatformTarget>
+        <DebugType>pdbonly</DebugType>
+        <OutputPath>bin\$(Configuration)\</OutputPath>
+    </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
-    <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
-    <DebugType>full</DebugType>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-    <Prefer32Bit>true</Prefer32Bit>
-  </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+        <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
+        <DebugType>full</DebugType>
+        <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+        <Prefer32Bit>true</Prefer32Bit>
+    </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
-    <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
-    <DebugType>pdbonly</DebugType>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-    <Prefer32Bit>true</Prefer32Bit>
-  </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+        <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
+        <DebugType>pdbonly</DebugType>
+        <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+        <Prefer32Bit>true</Prefer32Bit>
+    </PropertyGroup>
 
-  <PropertyGroup>
-    <ApplicationIcon>red.ico</ApplicationIcon>
-  </PropertyGroup>
+    <PropertyGroup>
+        <ApplicationIcon>red.ico</ApplicationIcon>
+    </PropertyGroup>
 
-  <PropertyGroup>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
-  </PropertyGroup>
+    <PropertyGroup>
+        <ApplicationManifest>app.manifest</ApplicationManifest>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="System.Windows.Extensions" Version="6.0.0" />
-    <PackageReference Include="WixToolset.Dtf.Compression" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Compression.Cab" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Compression.Zip" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Resources" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Linq" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Package" Version="5.0.1" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0" />
-    <PackageReference Include="System.Resources.Extensions" Version="6.0.0" />
-  </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="System.Windows.Extensions" Version="6.0.0"/>
+        <PackageReference Include="WixToolset.Dtf.Compression" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Compression.Cab" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Compression.Zip" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Resources" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Linq" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Package" Version="5.0.1"/>
+        <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0"/>
+        <PackageReference Include="System.Resources.Extensions" Version="6.0.0"/>
+    </ItemGroup>
 
-  <ItemGroup>
-    <Compile Update="AboutForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="AboutForm.Designer.cs">
-      <DependentUpon>AboutForm.cs</DependentUpon>
-    </Compile>
-    <Compile Update="CleanupWarning.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="CleanupWarning.Designer.cs">
-      <DependentUpon>CleanupWarning.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Form1.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </Compile>
-    <Compile Update="SearchForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="SearchForm.Designer.cs">
-      <DependentUpon>SearchForm.cs</DependentUpon>
-    </Compile>
-    <Compile Update="subForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="subForm.Designer.cs">
-      <DependentUpon>subForm.cs</DependentUpon>
-    </Compile>
-    <EmbeddedResource Update="AboutForm.resx">
-      <DependentUpon>AboutForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="CleanupWarning.resx">
-      <DependentUpon>CleanupWarning.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Form1.resx">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <EmbeddedResource Update="SearchForm.resx">
-      <DependentUpon>SearchForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="subForm.resx">
-      <DependentUpon>subForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <None Include="app.manifest">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Manual\SQLRegistryViewer Manual.pdf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-    <Compile Update="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-  </ItemGroup>
+    <ItemGroup>
+        <Compile Update="AboutForm.cs">
+            <SubType>Form</SubType>
+        </Compile>
+        <Compile Update="AboutForm.Designer.cs">
+            <DependentUpon>AboutForm.cs</DependentUpon>
+        </Compile>
+        <Compile Update="CleanupWarning.cs">
+            <SubType>Form</SubType>
+        </Compile>
+        <Compile Update="CleanupWarning.Designer.cs">
+            <DependentUpon>CleanupWarning.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Form1.cs">
+            <SubType>Form</SubType>
+        </Compile>
+        <Compile Update="Form1.Designer.cs">
+            <DependentUpon>Form1.cs</DependentUpon>
+        </Compile>
+        <Compile Update="SearchForm.cs">
+            <SubType>Form</SubType>
+        </Compile>
+        <Compile Update="SearchForm.Designer.cs">
+            <DependentUpon>SearchForm.cs</DependentUpon>
+        </Compile>
+        <Compile Update="subForm.cs">
+            <SubType>Form</SubType>
+        </Compile>
+        <Compile Update="subForm.Designer.cs">
+            <DependentUpon>subForm.cs</DependentUpon>
+        </Compile>
+        <EmbeddedResource Update="AboutForm.resx">
+            <DependentUpon>AboutForm.cs</DependentUpon>
+        </EmbeddedResource>
+        <EmbeddedResource Update="CleanupWarning.resx">
+            <DependentUpon>CleanupWarning.cs</DependentUpon>
+        </EmbeddedResource>
+        <EmbeddedResource Update="Form1.resx">
+            <DependentUpon>Form1.cs</DependentUpon>
+        </EmbeddedResource>
+        <EmbeddedResource Update="Properties\Resources.resx">
+            <Generator>ResXFileCodeGenerator</Generator>
+            <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+            <SubType>Designer</SubType>
+        </EmbeddedResource>
+        <Compile Update="Properties\Resources.Designer.cs">
+            <AutoGen>True</AutoGen>
+            <DependentUpon>Resources.resx</DependentUpon>
+            <DesignTime>True</DesignTime>
+        </Compile>
+        <EmbeddedResource Update="SearchForm.resx">
+            <DependentUpon>SearchForm.cs</DependentUpon>
+        </EmbeddedResource>
+        <EmbeddedResource Update="subForm.resx">
+            <DependentUpon>subForm.cs</DependentUpon>
+        </EmbeddedResource>
+        <None Include="app.manifest">
+            <SubType>Designer</SubType>
+        </None>
+        <None Include="Manual\SQLRegistryViewer Manual.pdf">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Include="Properties\Settings.settings">
+            <Generator>SettingsSingleFileGenerator</Generator>
+            <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+        </None>
+        <Compile Update="Properties\Settings.Designer.cs">
+            <AutoGen>True</AutoGen>
+            <DependentUpon>Settings.settings</DependentUpon>
+            <DesignTimeSharedInput>True</DesignTimeSharedInput>
+        </Compile>
+    </ItemGroup>
 
-  <ItemGroup>
-    <Content Include="folder.ico" />
-    <Content Include="MetaData\LatestSQLVersion.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="MetaData\SQL2008-SQL2017_AllLang.sum.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="red.ico" />
-    <Content Include="regedit_100.ico" />
-  </ItemGroup>
+    <ItemGroup>
+        <Content Include="folder.ico"/>
+        <Content Include="MetaData\LatestSQLVersion.txt">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+        <Content Include="MetaData\SQL2008-SQL2017_AllLang.sum.xml">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+        <Content Include="red.ico"/>
+        <Content Include="regedit_100.ico"/>
+    </ItemGroup>
 
-  <ItemGroup>
-    <COMReference Include="WindowsInstaller">
-      <Guid>{000C1092-0000-0000-C000-000000000046}</Guid>
-      <VersionMajor>1</VersionMajor>
-      <VersionMinor>0</VersionMinor>
-      <Lcid>1033</Lcid>
-      <WrapperTool>tlbimp</WrapperTool>
-      <Isolated>False</Isolated>
-      <EmbedInteropTypes>True</EmbedInteropTypes>
-    </COMReference>
-  </ItemGroup>
+    <ItemGroup>
+        <COMReference Include="WindowsInstaller">
+            <Guid>{000C1092-0000-0000-C000-000000000046}</Guid>
+            <VersionMajor>1</VersionMajor>
+            <VersionMinor>0</VersionMinor>
+            <Lcid>1033</Lcid>
+            <WrapperTool>tlbimp</WrapperTool>
+            <Isolated>False</Isolated>
+            <EmbedInteropTypes>True</EmbedInteropTypes>
+        </COMReference>
+    </ItemGroup>
 
-  <ItemGroup>
-    <Reference Include="System.Windows.Forms">
-      <HintPath>C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\6.0.30\ref\net6.0\System.Windows.Forms.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Windows.Forms.Primitives">
-      <HintPath>C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\6.0.30\ref\net6.0\System.Windows.Forms.Primitives.dll</HintPath>
-    </Reference>
-  </ItemGroup>
+    <ItemGroup>
+        <Reference Include="System.Windows.Forms">
+            <HintPath>C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\6.0.30\ref\net6.0\System.Windows.Forms.dll</HintPath>
+        </Reference>
+        <Reference Include="System.Windows.Forms.Primitives">
+            <HintPath>C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\6.0.30\ref\net6.0\System.Windows.Forms.Primitives.dll</HintPath>
+        </Reference>
+    </ItemGroup>
 </Project>

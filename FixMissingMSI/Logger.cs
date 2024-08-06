@@ -1,130 +1,122 @@
 ﻿using System;
-
 using System.IO;
 using System.Reflection;
 
-namespace FixMissingMSI
+namespace FixMissingMSI;
+
+public static class Logger
 {
-    public static class Logger
-    {
-        public static string logFileName = "";
-        public static int logNum = 0;
-        public static StreamWriter logsw = null;
-        public static void SetupLog(string fileName = "")
-        {
-            string computer = System.Environment.MachineName;
-            if (String.IsNullOrEmpty(fileName)) fileName = "FixSQLMSI_" + computer + "_";
+	public static string LogFileName = "";
+	public static int LogNum;
+	public static StreamWriter Logsw;
 
-            if (logsw != null) { logsw.Close(); logsw = null; }
+	public static void SetupLog(string fileName = "")
+	{
+		var computer = Environment.MachineName;
+		if (string.IsNullOrEmpty(fileName)) fileName = "FixSQLMSI_" + computer + "_";
 
-            string path = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-            //string path2 = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().GetName().CodeBase);
-            if (!Directory.Exists(Path.Combine(path, "LOG")))
-            {
-                Directory.CreateDirectory(Path.Combine(path, "LOG"));
-            }
-            path = Path.Combine(path, "LOG");
-            string name = fileName + logNum.ToString() + System.DateTime.Now.ToString("_yyyy-MM-dd_HH_mm_ss_") + ".log";
+		if (Logsw != null)
+		{
+			Logsw.Close();
+			Logsw = null;
+		}
 
-            logFileName = Path.Combine(path, name);
+		var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+		//string path2 = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().GetName().CodeBase);
+		if (!Directory.Exists(Path.Combine(path, "LOG"))) Directory.CreateDirectory(Path.Combine(path, "LOG"));
+		path = Path.Combine(path, "LOG");
+		var name = fileName + LogNum + DateTime.Now.ToString("_yyyy-MM-dd_HH_mm_ss_") + ".log";
 
-            logsw = new StreamWriter(logFileName, false);
+		LogFileName = Path.Combine(path, name);
 
-            string ver = Assembly.GetExecutingAssembly().GetName().Version.ToString();
-            LogMsg("FixSQLMSI Version " + ver + " -us nomis");
+		Logsw = new StreamWriter(LogFileName, false);
 
-            LogMsg(logFileName);
+		var ver = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+		LogMsg("FixSQLMSI Version " + ver + " -us nomis");
 
-            ++logNum;
-        }
-        public static void LogMsg(string msg)
-        {
-            if (logsw != null)
-            {
-                logsw.WriteLine(
-                 System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + msg);
-                logsw.Flush();
-            }
-            else
-            {
-                SetupLog();
-                if (logsw != null)
-                {
-                    logsw.WriteLine(
-                     System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + msg);
-                    logsw.Flush();
-                }
+		LogMsg(LogFileName);
 
+		++LogNum;
+	}
 
-            }
-
-        }
+	public static void LogMsg(string msg)
+	{
+		if (Logsw != null)
+		{
+			Logsw.WriteLine(
+				DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + msg);
+			Logsw.Flush();
+		}
+		else
+		{
+			SetupLog();
+			if (Logsw != null)
+			{
+				Logsw.WriteLine(
+					DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + msg);
+				Logsw.Flush();
+			}
+		}
+	}
 
 
-        //remove this becasue only .NET 4.5 or later supports it
-        /*
-        public static void LogError(string msg, [CallerMemberName]string memberName = "", [CallerFilePath]string file = "",
-          [CallerLineNumber]int lineNum = 0)
-        {
-
-           
-
-            //if (msg.Contains("[ERROR]"))
-            //    Console.ForegroundColor = ConsoleColor.Red;
-            //else if (msg.Contains("[WARNING]")) Console.ForegroundColor = ConsoleColor.Yellow;
-            //else Console.ForegroundColor = ConsoleColor.Gray;
-          
-            string txt = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
-                + "[ERROR][" + Path.GetFileName(file) + ":" + lineNum + ":" + memberName + "]"
-                +
-                "" + msg;
-            if (logsw != null) { logsw.WriteLine(txt); logsw.Flush(); }
-            else
-            {
-                SetupLog();
-                if (logsw != null)
-                {
-                    logsw.WriteLine(txt); logsw.Flush();
-                }
-
-            }
+	//remove this becasue only .NET 4.5 or later supports it
+	/*
+	public static void LogError(string msg, [CallerMemberName]string memberName = "", [CallerFilePath]string file = "",
+	  [CallerLineNumber]int lineNum = 0)
+	{
 
 
 
-        }
+	    //if (msg.Contains("[ERROR]"))
+	    //    Console.ForegroundColor = ConsoleColor.Red;
+	    //else if (msg.Contains("[WARNING]")) Console.ForegroundColor = ConsoleColor.Yellow;
+	    //else Console.ForegroundColor = ConsoleColor.Gray;
+
+	    string txt = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+	        + "[ERROR][" + Path.GetFileName(file) + ":" + lineNum + ":" + memberName + "]"
+	        +
+	        "" + msg;
+	    if (logsw != null) { logsw.WriteLine(txt); logsw.Flush(); }
+	    else
+	    {
+	        SetupLog();
+	        if (logsw != null)
+	        {
+	            logsw.WriteLine(txt); logsw.Flush();
+	        }
+
+	    }
+
+
+
+	}
 
 */
 
-        public static void LogError(string msg)
-        {
-            /*
-            if (msg.Contains("[ERROR]"))
-                Console.ForegroundColor = ConsoleColor.Red;
-            else if (msg.Contains("[WARNING]")) Console.ForegroundColor = ConsoleColor.Yellow;
-            else Console.ForegroundColor = ConsoleColor.Gray;
-            */
-            string txt = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
-                + "[ERROR]" + msg;
-            if (logsw != null) { logsw.WriteLine(txt); logsw.Flush(); }
-            else
-            {
-                SetupLog();
-                if (logsw != null)
-                {
-                    logsw.WriteLine(txt); logsw.Flush();
-                }
-
-            }
-
-
-
-        }
-
-
-
-
-
-
-
-    }
+	public static void LogError(string msg)
+	{
+		/*
+		if (msg.Contains("[ERROR]"))
+		    Console.ForegroundColor = ConsoleColor.Red;
+		else if (msg.Contains("[WARNING]")) Console.ForegroundColor = ConsoleColor.Yellow;
+		else Console.ForegroundColor = ConsoleColor.Gray;
+		*/
+		var txt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+		          + "[ERROR]" + msg;
+		if (Logsw != null)
+		{
+			Logsw.WriteLine(txt);
+			Logsw.Flush();
+		}
+		else
+		{
+			SetupLog();
+			if (Logsw != null)
+			{
+				Logsw.WriteLine(txt);
+				Logsw.Flush();
+			}
+		}
+	}
 }

@@ -1,110 +1,95 @@
 ﻿using System.Collections.Generic;
 
+namespace SQLReg;
 
-namespace SQLReg
+public class SubKey
 {
-    public class subKey
-    {
-        public string subPath; // like SourceList\xxx
-        public string property;
-        public subKey(string sub, string prop)
-        {
-            subPath = sub;
-            property = prop;
-        }
-    }
+	public string Property;
+	public string SubPath; // like SourceList\xxx
 
+	public SubKey(string sub, string prop)
+	{
+		SubPath = sub;
+		Property = prop;
+	}
+}
 
-    public class LoadRegHive
-    {
-        public string key;
-        public subKey sk;
-        static readonly object _object = new object();
-        public LoadRegHive(string s, subKey subk)
-        {
-            key = s;
-            sk = subk;
-        }
-        public void Load()
-        {
+public class LoadRegHive
+{
+	private static readonly object Object = new();
+	public string Key;
+	public SubKey Sk;
 
+	public LoadRegHive(string s, SubKey subk)
+	{
+		Key = s;
+		Sk = subk;
+	}
 
-            Controller.UpdateProgress("Loading:"+key, true);
-            RegHive reghive = new RegHive(key, sk);
-            AddHives(key, reghive);
+	public void Load()
+	{
+		Controller.UpdateProgress("Loading:" + Key, true);
+		var reghive = new RegHive(Key, Sk);
+		AddHives(Key, reghive);
 
-            Controller.UpdateProgress("Completed:" + key+" Total "+reghive.regKeys.Count+" subkeys", true);
+		Controller.UpdateProgress("Completed:" + Key + " Total " + reghive.RegKeys.Count + " subkeys", true);
+	}
 
-        }
+	public static void AddHives(string key, RegHive rh)
+	{
+		lock (Object)
+		{
+			Controller.RegHives.Add(key, rh);
+		}
+	}
+}
 
-        public static void AddHives(string key, RegHive rh)
-        {
-            lock (_object)
-            {
-                Controller.regHives.Add(key, rh);
-            }
+public class RegHive
+{
+	public string HivePath; //Registry key path, like HKEY_CLASSES_ROOT\Installer\Dependencies
 
-        }
-    }
-    public class RegHive
-    {
-        public string hivePath;//Registry key path, like HKEY_CLASSES_ROOT\Installer\Dependencies
+	//propertyMap is to save the packagename for installer related registry keys.
+	//they have  file name like xxx.msi or xxx.msp etc. 
+	//this is to help filter rows
+	public Dictionary<string, List<string>> PropertyMap = new(); //
 
-        //propertyMap is to save the packagename for installer related registry keys.
-        //they have  file name like xxx.msi or xxx.msp etc. 
-        //this is to help filter rows
-        public Dictionary<string, List<string>> propertyMap = new Dictionary<string, List<string>>();//
-        public HashSet<string> subKeys = new HashSet<string>();
-        public subKey sbkey = null;
+	public List<RegKey> RegKeys = new();
+	public SubKey Sbkey;
+	public HashSet<string> SubKeys;
 
-        public List<RegKey> regKeys = new List<RegKey>();
+	public RegHive(string regPath, SubKey sk = null)
+	{
+		HivePath = regPath;
+		if (null != sk) Sbkey = sk;
+		SubKeys = RegHelper.GetSubKeys(regPath);
+		var cnt = 0;
+		foreach (var sub in SubKeys)
+		{
+			var fullpath = HivePath + "\\" + sub;
 
-        public RegHive(string regPath, subKey sk = null)
-        {
-            hivePath = regPath;
-            if (null != sk) sbkey = sk;
-            subKeys = RegHelper.GetSubKeys(regPath);
-            int cnt = 0;
-            foreach (string sub in subKeys)
-            {
+			if (cnt % 500 == 0)
+			{
+				Controller.UpdateProgress("Reading (" + cnt + ") " + fullpath);
+				//If closing
+				if (Controller.ShouldAbort) return;
+			}
 
-                string fullpath = hivePath + "\\" + sub;
+			cnt++;
 
-                if (cnt % 500 == 0)
-                {
-                    Controller.UpdateProgress("Reading (" + cnt + ") " + fullpath, false);
-                    //If closing
-                    if (Controller.shouldAbort) return;
-                }
-                cnt++;
+			var rk = new RegKey(fullpath, "");
+			RegKeys.Add(rk);
 
-                RegKey rk = new RegKey(fullpath, "");
-                regKeys.Add(rk);
-
-                if (sk != null)
-                {
-                    string fullpath2 = fullpath + "\\" + sk.subPath;
-                    string result = RegHelper.GetValueForProperty(fullpath2, sk.property);
-                    if (!string.IsNullOrEmpty(result))
-                    {
-                        if (propertyMap.ContainsKey(result))
-                        {
-                            propertyMap[result].Add(fullpath);
-                        }
-                        else propertyMap.Add(result, new List<string> { fullpath });
-                    }
-
-                } //if sk not null
-
-            }
-        } //ctor
-
-
-
-
-
-
-
-
-    }
+			if (sk != null)
+			{
+				var fullpath2 = fullpath + "\\" + sk.SubPath;
+				var result = RegHelper.GetValueForProperty(fullpath2, sk.Property);
+				if (!string.IsNullOrEmpty(result))
+				{
+					if (PropertyMap.ContainsKey(result))
+						PropertyMap[result].Add(fullpath);
+					else PropertyMap.Add(result, new List<string> { fullpath });
+				}
+			} //if sk not null
+		}
+	} //ctor
 }

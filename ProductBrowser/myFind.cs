@@ -1,129 +1,104 @@
 ﻿using System.Collections.Generic;
-
 using System.Windows.Forms;
 
-namespace ProductBrowser
+namespace ProductBrowser;
+
+public class FindResult
 {
-    public class FindResult
-    {
-        public TreeNode node;
-        public bool isNodeText;
- 
+	public bool IsNodeText;
+	public TreeNode Node;
+}
 
-    }
+public static class MyFind
+{
+	private static int _index = 0;
 
+	//to stastify Find function
+	public static List<TreeNode> NodesList = new();
+	public static int NodeIndex;
+	private static int _total;
+	public static string LastFindText = "";
+	public static TreeNode TreeViewSelectedNode = null;
+	public static FindResult FindResult = new();
 
-    public static class myFind
-    {
+	public static void InitNodesList(TreeNode node)
+	{
+		node.Tag = NodeIndex;
+		NodesList.Add(node);
+		NodeIndex++;
 
-        static int Index = 0;
-
-        //to stastify Find function
-        public static List<TreeNode> nodesList = new List<TreeNode>();
-        public static int nodeIndex = 0;
-        private static int total = 0;
-        public static string lastFindText = "";
-        public static TreeNode treeViewSelectedNode = null;
-        public static int gridSelectedRowIdx, gridSelectedColumnIdx;
-        public static FindResult findResult = new FindResult();
-        public static void InitNodesList(TreeNode node)
-        {
-                node.Tag = nodeIndex;
-                nodesList.Add(node);
-                nodeIndex++;
-           
-            foreach (TreeNode nd in node.Nodes)
-            {
-                InitNodesList(nd);
-            }
+		foreach (TreeNode nd in node.Nodes) InitNodesList(nd);
+	}
 
 
-        }
+	public static bool Find(string what)
+	{
+		if (Product.Root.Nodes.Count <= 1) return false; //if to avoid the failure becase we start with nodeIndex=1
+
+		if (NodesList.Count == 0)
+		{
+			InitNodesList(Product.Root);
+			_total = NodeIndex;
+		}
+
+		if (TreeViewSelectedNode is { Tag: not null })
+		{
+			var node = TreeViewSelectedNode;
+			NodeIndex = (int)node.Tag;
+
+			//Don't search current node. just advance one
+			NodeIndex++;
+
+			if (NodeIndex == _total) NodeIndex = 1;
+		}
+		else
+		{
+			NodeIndex = 1; //first node i 0 is the root. dont'  check it so set it to 1
+		}
 
 
-        public static bool Find(string what)
-        {
-            if (Product.root.Nodes.Count <= 1) return false; //if to avoid the failure becase we start with nodeIndex=1
-            
-            if (nodesList.Count == 0) { InitNodesList(Product.root); total = nodeIndex; }
-            TreeNode current = null;
+		var cnt = 1;
+		var isFound = false;
 
-            if (treeViewSelectedNode != null && treeViewSelectedNode.Tag != null)
-            {
+		while (cnt < _total)
+		{
+			var current = NodesList[NodeIndex];
 
+			if (IsNodeMatch(current, what))
+			{
+				//need to advance  for next Find call.
+				NodeIndex++;
 
-                TreeNode node = treeViewSelectedNode;
-                nodeIndex = (int)node.Tag;
+				isFound = true;
 
-                //Don't search current node. just advance one
-                nodeIndex++;
+				if (NodeIndex == _total) NodeIndex = 1;
 
-                if (nodeIndex == total)
-                {
-                    nodeIndex = 1;
-                }
-
-            }
-            else nodeIndex = 1;//first node i 0 is the root. dont'  check it so set it to 1
-           
+				break;
+			}
 
 
-
-            int cnt = 1;
-            bool isFound = false;
-            int saveIdx = nodeIndex;
-
-            while (cnt < total)
-            {
-                current = nodesList[nodeIndex];
-
-                if (IsNodeMatch(current, what.ToLower()))
-                {
-
-                    //need to advance  for next Find call.
-                    nodeIndex++;
-
-                    isFound = true;
-                    
-                    if (nodeIndex == total)
-                    {
-                        nodeIndex = 1;
-                    }
-
-                    break;
-                }
+			NodeIndex++;
+			if (NodeIndex == _total) NodeIndex = 1;
 
 
-                nodeIndex++;
-                if (nodeIndex == total)
-                {
-                    nodeIndex = 1;
-                }
+			cnt++;
+		} //while
+
+		return isFound;
+	}
 
 
-                cnt++;
+	public static bool IsNodeMatch(TreeNode node, string what)
+	{
+		if (node.Text.Contains(what))
+		{
+			FindResult.Node = node;
+			FindResult.IsNodeText = true;
+
+			return true;
+		}
 
 
-            }//while
-
-            return isFound;
-
-        }
-
-
-        public static bool IsNodeMatch(TreeNode node, string what)
-        {
-            if (node.Text.ToLower().Contains(what))
-            {
-                findResult.node = node;
-                findResult.isNodeText = true;
-              
-                return true;
-            }
-
-           
-            return false;
-        }
-
-    }
+		return false;
+	}
 }

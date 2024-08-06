@@ -1,18 +1,15 @@
-﻿using System;
+﻿namespace SQLReg;
 
-
-namespace SQLReg
+public class RegProperty
 {
-    public class RegProperty
-    {
-        public String Name { get; set; }
-        public String Type { get; set; }
-        public String Data { get; set; }
-        public RegProperty(string nm,string tp,string data)
-        {
-            Name = nm;
-            Type = tp;
-            Data = data;
-        }
-    }
+	public RegProperty(string nm, string tp, string data)
+	{
+		Name = nm;
+		Type = tp;
+		Data = data;
+	}
+
+	public string Name { get; set; }
+	public string Type { get; set; }
+	public string Data { get; set; }
 }

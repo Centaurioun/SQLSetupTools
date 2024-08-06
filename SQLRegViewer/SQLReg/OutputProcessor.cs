@@ -1,105 +1,58 @@
-﻿using System;
-
-using System.Xml.Serialization;
-using System.Xml;
-using System.IO;
-
+﻿using System.IO;
 using System.Runtime.Serialization;
+using System.Xml;
+using System.Xml.Serialization;
 
-namespace SQLReg
+namespace SQLReg;
+
+public static class OutputProcessor
 {
-    public static class OutputProcessor
-    {
-        //https://www.codeproject.com/Articles/483055/XML-Serialization-and-Deserialization-Part
+	//https://www.codeproject.com/Articles/483055/XML-Serialization-and-Deserialization-Part
 
 
- 
-        public static Object DeserializeFromXML<T>(string fileName)
-        {
+	public static object DeserializeFromXml<T>(string fileName)
+	{
+		var deserializer = new XmlSerializer(typeof(T));
+		TextReader reader = new StreamReader(fileName);
+		var obj = deserializer.Deserialize(reader);
 
-            XmlSerializer deserializer = new XmlSerializer(typeof(T));
-            TextReader reader = new StreamReader(fileName);
-            object obj = deserializer.Deserialize(reader);
-            T XmlData = (T)obj;
+		return obj;
+	}
 
-            return obj;
-        }
+	public static string DataContractSerializeToXml<T>(this T value)
+	{
+		var serializer = new DataContractSerializer(typeof(T));
+		using var sw = new StringWriter();
+		using var writer = new XmlTextWriter(sw);
+		writer.Formatting = Formatting.Indented; // indent the Xml so it's human readable
+		serializer.WriteObject(writer, value);
+		writer.Flush();
+		var xmlString = sw.ToString();
 
-        public static string SerializeToXML<T>(this T value)
-        {
-            if (value == null)
-            {
-                return string.Empty;
-            }
-            try
-            {
-                
-
-                var xmlserializer = new XmlSerializer(typeof(T));
-              
-
-                var stringWriter = new StringWriter();
-             
-                using (XmlTextWriter writer = new XmlTextWriter(stringWriter))
-                {
-                    writer.Formatting = Formatting.Indented;
-                    xmlserializer.Serialize(writer, value);
-                    return stringWriter.ToString();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("[SerializeToXML]An error occurred", ex);
-            }
-        }
-
-        public static string DataContractSerializeToXML<T>(this T value)
-        {
-
-            var serializer = new DataContractSerializer(typeof(T));
-            string xmlString="";
-            using (var sw = new StringWriter())
-            {
-                using (var writer = new XmlTextWriter(sw))
-                {
-                    writer.Formatting = Formatting.Indented; // indent the Xml so it's human readable
-                    serializer.WriteObject(writer,value);
-                    writer.Flush();
-                    xmlString = sw.ToString();
-                }
-            }
-
-            return xmlString;
-        }
+		return xmlString;
+	}
 
 
+	public static T DataContractDeSerializeToXml<T>(string fileName)
+	{
+		var fs = new FileStream(fileName,
+			FileMode.Open);
 
-        public static T DataContractDeSerializeToXML<T>(string fileName)
-        {
+		var qt = new XmlDictionaryReaderQuotas
+		{
+			MaxStringContentLength = 809200
+		};
 
-            FileStream fs = new FileStream(fileName,
-             FileMode.Open);
+		var reader =
+			XmlDictionaryReader.CreateTextReader(fs, qt);
+		var ser = new DataContractSerializer(typeof(T));
 
-            XmlDictionaryReaderQuotas qt = new XmlDictionaryReaderQuotas();
-            qt.MaxStringContentLength = 809200;
+		// Deserialize the data and read it from the instance.
+		var obj =
+			(T)ser.ReadObject(reader, true);
+		reader.Close();
+		fs.Close();
 
-            XmlDictionaryReader reader =
-                XmlDictionaryReader.CreateTextReader(fs,qt );
-            DataContractSerializer ser = new DataContractSerializer(typeof(T));
-
-            // Deserialize the data and read it from the instance.
-            T obj =
-                (T)ser.ReadObject(reader, true);
-            reader.Close();
-            fs.Close();
-
-            return obj;
-
-
-        }
-
-
-
-
-    }
+		return obj;
+	}
 }

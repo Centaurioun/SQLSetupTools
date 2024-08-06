@@ -1,127 +1,110 @@
 ﻿using System;
-
 using System.IO;
+using System.Xml.Serialization;
 using WixToolset.Dtf.WindowsInstaller;
 using WixToolset.Dtf.WindowsInstaller.Linq;
-using System.Xml;
-using System.Xml.Serialization;
 
-namespace SQLReg
+namespace SQLReg;
+
+[XmlRoot("MspPackage", IsNullable = false)]
+public class MspPackage
 {
-    [XmlRootAttribute("MspPackage", IsNullable = false)]
-    public class MspPackage
-    {
+	[XmlAttribute("BaselineVersion")] public string BaselineVersion = ""; //For msp
 
-        [XmlAttribute("FullPath")]
-        public string FullPath;
+	[XmlAttribute("Description")] public string Description;
 
-        [XmlAttribute("PatchCode")]
-        public string PatchCode = "";
-
-        [XmlAttribute("Targets")]
-        public string Targets;
-
-        [XmlAttribute("PackageName")]
-        public string PackageName;
-
-        [XmlAttribute("DisplayName")]
-        public string DisplayName;
-
-        [XmlAttribute("Description")]
-        public string Description;
-
-        [XmlAttribute("PatchVersion")]
-        public string PatchVersion; //if msp it is PatchVersion
-
-        [XmlAttribute("BaselineVersion")]
-        public string BaselineVersion = ""; //For msp 
-
-        [XmlAttribute("KBArticle")]
-        public string KBArticle = "";
-
-        [XmlAttribute("MoreInfoURL")]
-        public string MoreInfoURL;
-
-        [XmlAttribute("TargetProductName")]
-        public string TargetProductName = "";
-
-        [XmlAttribute("PatchFamily")]
-        public string PatchFamily;
+	[XmlAttribute("DisplayName")] public string DisplayName;
 
 
-        [XmlAttribute("failedPackage")]
-                public bool failedPackage = false;
+	[XmlAttribute("failedPackage")] public bool FailedPackage;
 
-        public MspPackage() { }
-        public MspPackage(string mspFile)
-        {
+	[XmlAttribute("FullPath")] public string FullPath;
 
-            PackageName = Path.GetFileName(mspFile);
-            FullPath = mspFile;
+	[XmlAttribute("KBArticle")] public string KbArticle = "";
 
-            try
-            {
-                //Note:have to use using to open the Qdatabase otherwise will get error 110 
-                //if open a few msi/msp:
-                // QDatabase not able to open file name in uppper case. so lower case to open it.
-                using (var qData = new QDatabase(mspFile.ToLower(), DatabaseOpenMode.ReadOnly))
-                {
-                     if (mspFile.ToUpper().EndsWith(".MSP"))
-                    {
-                        var tbl = qData.Tables["MsiPatchMetadata"];
+	[XmlAttribute("MoreInfoURL")] public string MoreInfoUrl;
 
-                        if (tbl != null)
-                        {
-                            var props = qData.ExecuteStringQuery("SELECT `Property`,`Value` FROM `MsiPatchMetadata`");
+	[XmlAttribute("PackageName")] public string PackageName;
 
+	[XmlAttribute("PatchCode")] public string PatchCode = "";
 
+	[XmlAttribute("PatchFamily")] public string PatchFamily;
 
-                            for (int i = 0; i < props.Count - 1; i++)
-                            {
-                                string prop = props[i];
-                                switch (prop)
-                                {
-                                    case "DisplayName": this.DisplayName = props[i + 1]; break;
-                                    case "PatchVersion": this.PatchVersion = props[i + 1]; break;
-                                    case "BaselineVersion": this.BaselineVersion = props[i + 1]; break;
-                                    case "TargetProductName": this.TargetProductName = props[i + 1]; break;
-                                    case "MoreInfoURL": this.MoreInfoURL = props[i + 1]; break;
-                                    case "KBArticle": this.KBArticle = props[i + 1]; break;
-                                    case "Description": this.Description = props[i + 1]; break;
+	[XmlAttribute("PatchVersion")] public string PatchVersion; //if msp it is PatchVersion
 
-                                    default:;break;
-                                }
-                               
+	[XmlAttribute("TargetProductName")] public string TargetProductName = "";
 
-                            }
+	[XmlAttribute("Targets")] public string Targets;
 
-               
-                        }
+	public MspPackage()
+	{
+	}
 
-                        
-                         this.PatchCode = qData.SummaryInfo.RevisionNumber;
-                        this.Targets = qData.SummaryInfo.Template;
+	public MspPackage(string mspFile)
+	{
+		PackageName = Path.GetFileName(mspFile);
+		FullPath = mspFile;
+
+		try
+		{
+			//Note:have to use using to open the Qdatabase otherwise will get error 110
+			//if open a few msi/msp:
+			// QDatabase not able to open file name in uppper case. so lower case to open it.
+			using var qData = new QDatabase(mspFile, DatabaseOpenMode.ReadOnly);
+			if (mspFile.ToUpper().EndsWith(".MSP"))
+			{
+				var tbl = qData.Tables["MsiPatchMetadata"];
+
+				if (tbl != null)
+				{
+					var props = qData.ExecuteStringQuery("SELECT `Property`,`Value` FROM `MsiPatchMetadata`");
 
 
+					for (var i = 0; i < props.Count - 1; i++)
+					{
+						var prop = props[i];
+						switch (prop)
+						{
+							case "DisplayName":
+								DisplayName = props[i + 1];
+								break;
+							case "PatchVersion":
+								PatchVersion = props[i + 1];
+								break;
+							case "BaselineVersion":
+								BaselineVersion = props[i + 1];
+								break;
+							case "TargetProductName":
+								TargetProductName = props[i + 1];
+								break;
+							case "MoreInfoURL":
+								MoreInfoUrl = props[i + 1];
+								break;
+							case "KBArticle":
+								KbArticle = props[i + 1];
+								break;
+							case "Description":
+								Description = props[i + 1];
+								break;
+						}
+					}
+				}
 
 
+				PatchCode = qData.SummaryInfo.RevisionNumber;
+				Targets = qData.SummaryInfo.Template;
+			}
 
-                    }
+			else
+			{
+				throw new InvalidDataException("Invalid file name:" + mspFile);
+			}
+		}
+		catch (Exception ex)
+		{
+			Logger.LogError("MspPackage:" + ex.Message);
 
-                    else { throw new InvalidDataException("Invalid file name:" + mspFile); };
-
-
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("MspPackage:" + ex.Message);
-
-                failedPackage = true;
-                return;
-            }
-
-        }
-
-    }
+			FailedPackage = true;
+		}
+	}
 }

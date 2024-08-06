@@ -1,53 +1,39 @@
 ﻿using System;
-
+using System.Diagnostics;
+using System.Reflection;
 using System.Windows.Forms;
 
-namespace SQLReg
+namespace SQLReg;
+
+public partial class AboutForm : Form
 {
-    public partial class AboutForm : Form
-    {
-        public AboutForm()
-        {
-            InitializeComponent();
-            Init();
-        }
+	public AboutForm()
+	{
+		InitializeComponent();
+		Init();
+	}
 
-        public void Init()
-        {
-            string ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
-            ver = "  Version " + ver.Replace(".0.0", "");
+	public void Init()
+	{
+		var ver = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+		ver = "  Version " + ver.Replace(".0.0", "");
 
-            string info = "SQL Registry Viewer " + ver;
-            lblInfo.Text = info;
+		var info = "SQL Registry Viewer " + ver;
+		lblInfo.Text = info;
+	}
 
-        }
-        private void OpenURL(string url)
-        {
-            System.Diagnostics.Process.Start(url);
-        }
-        private void label1_Click(object sender, EventArgs e)
-        {
-            OpenURL(((Label)sender).Text);
-        }
+	private void OpenUrl(string url)
+	{
+		Process.Start(url);
+	}
 
-        private void label5_Click(object sender, EventArgs e)
-        {
-            OpenURL(((Label)sender).Text);
-        }
+	private void button1_Click(object sender, EventArgs e)
+	{
+		DialogResult = DialogResult.OK;
+	}
 
-        private void label7_Click(object sender, EventArgs e)
-        {
-        
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.OK;
-        }
-
-        private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            OpenURL(((Label)sender).Text);
-        }
-    }
+	private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+	{
+		OpenUrl(((Label)sender).Text);
+	}
 }

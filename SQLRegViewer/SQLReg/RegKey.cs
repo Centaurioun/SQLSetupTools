@@ -1,119 +1,98 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
+namespace SQLReg;
 
-namespace SQLReg
+public class RegKey
 {
-    public class RegKey
-    {
-        public int Index { get; set; }
-        public String Path { get; set; }
-        public string leaf;
-        public String Comment { get; set; }
-        public bool Done;//if getsubkeys has been called, it is true.
-        public List<RegProperty> RegProperties;
-        public Dictionary<string, string[]> Properties = new Dictionary<string, string[]>();
-        public HashSet<string> subKeys = new HashSet<string>();
-        //whether SQL setup owns this key, can delete it, not share with others, 
-        //HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MSSQLSERVER, MSSQLSERVER is the exclusive SQL Key, SQL owns this root exclusivly
-        public bool IsSQLOwned=false;
-        public bool IsSQLRoot= false;
-        
-        //to satisfy which node is current selected
-        public int nodeIndex = 0;
+	private static int _index;
 
-        private static int _index = 0;
-        public RegKey(string key, string cmt, List<RegProperty> lst)
-        {
-            Index = _index++;
-            Path = key;
-            AddSubKeys(key);
-            leaf = GetLeaf(key);
-            Comment = cmt;
-            RegProperties = lst;
-            Properties = RegHelper.GetValuesAndDataToDict(key);
+	public bool Done; //if getsubkeys has been called, it is true.
 
-        }
+	//whether SQL setup owns this key, can delete it, not share with others, 
+	//HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MSSQLSERVER, MSSQLSERVER is the exclusive SQL Key, SQL owns this root exclusivly
+	public bool IsSqlOwned = false;
+	public bool IsSqlRoot = false;
+	public string Leaf;
 
-        public RegKey(string key, string cmt)
-        {
-            Index = _index++;
-            Path = key;
-            Comment = cmt;
-            AddSubKeys(key);
-            leaf = GetLeaf(key);
-            RegProperties = RegHelper.GetValuesAndData(key);
-            Properties = RegHelper.GetValuesAndDataToDict(key);
-        }
+	//to satisfy which node is current selected
+	public int NodeIndex = 0;
+	public Dictionary<string, string[]> Properties;
+	public List<RegProperty> RegProperties;
+	public HashSet<string> SubKeys = new();
 
-        public void AddSubKeys(string path)
-        {
-            subKeys = RegHelper.GetSubKeys(path);
-            foreach (string sub in subKeys)
-            {
-                subKeys.Add(sub);
-            }
+	public RegKey(string key, string cmt, List<RegProperty> lst)
+	{
+		Index = _index++;
+		Path = key;
+		AddSubKeys(key);
+		Leaf = GetLeaf(key);
+		Comment = cmt;
+		RegProperties = lst;
+		Properties = RegHelper.GetValuesAndDataToDict(key);
+	}
 
+	public RegKey(string key, string cmt)
+	{
+		Index = _index++;
+		Path = key;
+		Comment = cmt;
+		AddSubKeys(key);
+		Leaf = GetLeaf(key);
+		RegProperties = RegHelper.GetValuesAndData(key);
+		Properties = RegHelper.GetValuesAndDataToDict(key);
+	}
 
-        }
+	public int Index { get; set; }
+	public string Path { get; set; }
+	public string Comment { get; set; }
 
-        public string GetLeaf(string path)
-        {
-            int start = path.LastIndexOf("\\");
-            string lastNode = path.Substring(start + 1);
-            return lastNode;
-        }
+	public void AddSubKeys(string path)
+	{
+		SubKeys = RegHelper.GetSubKeys(path);
+		foreach (var sub in SubKeys.ToList()) SubKeys.Add(sub);
+	}
 
+	public string GetLeaf(string path)
+	{
+		var start = path.LastIndexOf("\\", StringComparison.Ordinal);
+		var lastNode = path.Substring(start + 1);
+		return lastNode;
+	}
+}
 
+public class RegKeyLite
+{
+	private static int _index;
 
+	public string Leaf;
 
-    }
-
+	public HashSet<string> SubKeys = new();
 
 
+	public RegKeyLite(string key)
+	{
+		Index = _index++;
+		Path = key;
 
+		AddSubKeys(key);
+		Leaf = GetLeaf(key);
+	}
 
+	public int Index { get; set; }
+	public string Path { get; set; }
 
-    public class RegKeyLite
-    {
-        public int Index { get; set; }
-        public String Path { get; set; }
-        public string leaf;
+	public void AddSubKeys(string path)
+	{
+		SubKeys = RegHelper.GetSubKeys(path);
+		foreach (var sub in SubKeys.ToList()) SubKeys.Add(sub);
+	}
 
-        public bool Done;//if getsubkeys has been called, it is true.
-
-        public HashSet<string> subKeys = new HashSet<string>();
-
-        private static int _index = 0;
-
-
-
-        public RegKeyLite(string key)
-        {
-            Index = _index++;
-            Path = key;
-
-            AddSubKeys(key);
-            leaf = GetLeaf(key);
-
-        }
-
-        public void AddSubKeys(string path)
-        {
-            subKeys = RegHelper.GetSubKeys(path);
-            foreach (string sub in subKeys)
-            {
-                subKeys.Add(sub);
-            }
-
-
-        }
-
-        public string GetLeaf(string path)
-        {
-            int start = path.LastIndexOf("\\");
-            string lastNode = path.Substring(start + 1);
-            return lastNode;
-        }
-    }
+	public string GetLeaf(string path)
+	{
+		var start = path.LastIndexOf("\\", StringComparison.Ordinal);
+		var lastNode = path.Substring(start + 1);
+		return lastNode;
+	}
 }

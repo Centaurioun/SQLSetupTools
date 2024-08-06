@@ -1,54 +1,39 @@
 ﻿using System;
-
 using System.Windows.Forms;
 
-namespace ProductBrowser
+namespace ProductBrowser;
+
+public partial class FindWhat : Form
 {
-    public partial class FindWhat : Form
-    {
-        public FindWhat()
-        {
-            InitializeComponent();
-            textBox1.Text = myFind.lastFindText;
-        }
+	public FindWhat()
+	{
+		InitializeComponent();
+		textBox1.Text = MyFind.LastFindText;
+	}
 
-        private void Go()
-        {
-            myFind.lastFindText = textBox1.Text.Trim();
+	private void Go()
+	{
+		MyFind.LastFindText = textBox1.Text.Trim();
 
-            if (!string.IsNullOrEmpty(textBox1.Text.Trim()))
-            {
+		if (!string.IsNullOrEmpty(textBox1.Text.Trim()))
+		{
+			var isFound = MyFind.Find(textBox1.Text.Trim());
+			DialogResult = isFound ? DialogResult.Yes : DialogResult.No;
+		}
+	}
 
-                bool isFound = myFind.Find(textBox1.Text.Trim());
-                if (isFound)
-                {
+	private void btnFindNext_Click(object sender, EventArgs e)
+	{
+		Go();
+	}
 
-                    this.DialogResult = DialogResult.Yes;
-                }
-                else this.DialogResult = DialogResult.No;
+	private void btnCancel_Click(object sender, EventArgs e)
+	{
+		DialogResult = DialogResult.Cancel;
+	}
 
-            }
-
-        }
-
-        private void btnFindNext_Click(object sender, EventArgs e)
-        {
-            Go();
-
-        }
-
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.Cancel;
-        }
-
-        private void textBox1_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Enter)
-            {
-                Go();
-            }
-
-        }
-    }
+	private void textBox1_KeyDown(object sender, KeyEventArgs e)
+	{
+		if (e.KeyCode == Keys.Enter) Go();
+	}
 }

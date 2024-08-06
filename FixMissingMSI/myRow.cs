@@ -3,240 +3,278 @@ using System.IO;
 using WixToolset.Dtf.WindowsInstaller;
 using WixToolset.Dtf.WindowsInstaller.Linq;
 
-namespace FixMissingMSI
+namespace FixMissingMSI;
+
+public class MyRow
 {
-    public class myRow
-    {
-        public int Index { get; set; }
-        public CacheFileStatus Status { get; set; }
-        public String PackageName { get; set; }
-        public String CachedMsiMsp { get; set; }
-        public String CachedMsiMspVersion { get; set; }
-        public String ProductVersion { get; set; }
-        public String PatchBaselineVersion { get; set; }
-        public String ProductName { get; set; }
-        public String ProductCode { get; set; }
-        public string PackageCode { get; set; } //for MSI
-        public string PatchCode { get; set; } //For msp
-        public string LastUsedSource { get; set; }
-        public String IsAdvertised { get; set; }
-        public String Publisher { get; set; }
-        public DateTime InstallDate { get; set; }
-        public String InstallSource { get; set; }
-        public String MoreInfoURL { get; set; }
-        public bool isPatch = false;
-        public string FixCommand { get; set; }
-        public string Comment { get; set; }
+	public bool IsPatch;
 
-        /// <summary>
-        /// Add row for MSI package
-        /// </summary>
-        /// <param name="p"></param>
-        public myRow(ProductInstallation p)
-        {
-            this.Index = myData.Index++;
-            try
-            {
-                this.ProductVersion = p.ProductVersion.ToString();
-                if (!string.IsNullOrEmpty(p.AdvertisedPackageCode)) this.PackageCode = p.AdvertisedPackageCode;
-                CacheFileStatus stat = CacheFileStatus.Missing;
-                if (!String.IsNullOrEmpty(p.LocalPackage))
-                {
-                    CachedMsiMsp = Path.GetFileName(p.LocalPackage);
-                    if (File.Exists(p.LocalPackage))
-                    {
-                        try
-                        {
-                            String ver = MSIHelper.Get(p.LocalPackage, "ProductVersion");
-                            this.CachedMsiMspVersion = ver;
-                            string cachedPackageCode = MSIHelper.GetRevisionNumber(p.LocalPackage);
-                            if (!string.IsNullOrEmpty(cachedPackageCode) && !string.IsNullOrEmpty(this.PackageCode))
-                            {
-                                if (string.Compare(this.PackageCode, cachedPackageCode, StringComparison.Ordinal) != 0)
-                                {
-                                    stat = CacheFileStatus.Mismatched;
-                                    this.Comment = "Package code doesn't matched. cached file has package code:" + cachedPackageCode + ", but Installer expected:" + this.PackageCode;
-                                }
-                            }
-                            else
-                            {
-                                if (string.IsNullOrEmpty(cachedPackageCode) || string.IsNullOrEmpty(this.PackageCode))
-                                {
-                                    stat = CacheFileStatus.Mismatched;
-                                    this.Comment = "At least one of the package codes is null. cached file has package code:" + cachedPackageCode + ", Installer one:" + this.PackageCode;
-                                }
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            stat = CacheFileStatus.Mismatched;
-                            Comment = ex.Message;
-                            Logger.LogError("[Mismatched MSI check failed]" + p.LocalPackage + " \n" + ex.Message);
-                        }
-                        if (stat != CacheFileStatus.Mismatched) stat = CacheFileStatus.OK;
-                    }
-                    else
-                    {
-                        stat = CacheFileStatus.Missing;
-                        Comment = p.LocalPackage + " doesn't exist.";
-                    }
-                }
-                else stat = CacheFileStatus.Empty;
+	/// <summary>
+	///     Add row for MSI package
+	/// </summary>
+	/// <param name="p"></param>
+	public MyRow(ProductInstallation p)
+	{
+		Index = MyData.Index++;
+		try
+		{
+			ProductVersion = p.ProductVersion.ToString();
+			if (!string.IsNullOrEmpty(p.AdvertisedPackageCode)) PackageCode = p.AdvertisedPackageCode;
+			var stat = CacheFileStatus.Missing;
+			if (!string.IsNullOrEmpty(p.LocalPackage))
+			{
+				CachedMsiMsp = Path.GetFileName(p.LocalPackage);
+				if (File.Exists(p.LocalPackage))
+				{
+					try
+					{
+						var ver = MsiHelper.Get(p.LocalPackage, "ProductVersion");
+						CachedMsiMspVersion = ver;
+						var cachedPackageCode = MsiHelper.GetRevisionNumber(p.LocalPackage);
+						if (!string.IsNullOrEmpty(cachedPackageCode) && !string.IsNullOrEmpty(PackageCode))
+						{
+							if (string.Compare(PackageCode, cachedPackageCode, StringComparison.Ordinal) != 0)
+							{
+								stat = CacheFileStatus.Mismatched;
+								Comment = "Package code doesn't matched. cached file has package code:" +
+								          cachedPackageCode + ", but Installer expected:" + PackageCode;
+							}
+						}
+						else
+						{
+							if (string.IsNullOrEmpty(cachedPackageCode) || string.IsNullOrEmpty(PackageCode))
+							{
+								stat = CacheFileStatus.Mismatched;
+								Comment = "At least one of the package codes is null. cached file has package code:" +
+								          cachedPackageCode + ", Installer one:" + PackageCode;
+							}
+						}
+					}
+					catch (Exception ex)
+					{
+						stat = CacheFileStatus.Mismatched;
+						Comment = ex.Message;
+						Logger.LogError("[Mismatched MSI check failed]" + p.LocalPackage + " \n" + ex.Message);
+					}
 
-                this.Status = stat;
+					if (stat != CacheFileStatus.Mismatched) stat = CacheFileStatus.Ok;
+				}
+				else
+				{
+					stat = CacheFileStatus.Missing;
+					Comment = p.LocalPackage + " doesn't exist.";
+				}
+			}
+			else
+			{
+				stat = CacheFileStatus.Empty;
+			}
 
-                if (p.SourceList != null)
-                {
-                    this.PackageName = p.SourceList.PackageName;
-                    this.LastUsedSource = p.SourceList.LastUsedSource;
-                }
-                this.InstallDate = p.InstallDate;
-                this.InstallSource = p.InstallSource;
-                this.IsAdvertised = p.IsAdvertised.ToString();
-                this.ProductCode = p.ProductCode;
-                this.ProductName = p.ProductName;
-                this.Publisher = p.Publisher;
-            }
-            catch (Exception e)
-            {
-                Logger.LogError("myRow:ProductInstallation:" + e.Message);
-            }
-        }
+			Status = stat;
 
-        /// <summary>
-        /// Add row for MSP package
-        /// </summary>
-        /// <param name="p"></param>
-        public myRow(PatchInstallation p)
-        {
-            this.Index = myData.Index++;
-            try
-            {
-                if (!string.IsNullOrEmpty(p.PatchCode)) this.PatchCode = p.PatchCode;
-                CacheFileStatus stat = CacheFileStatus.Missing;
-                if (!String.IsNullOrEmpty(p.LocalPackage))
-                {
-                    if (File.Exists(p.LocalPackage))
-                    {
-                        try
-                        {
-                            string cachePatchCode = MSIHelper.GetRevisionNumber(p.LocalPackage);
-                            if (!string.IsNullOrEmpty(cachePatchCode) && !string.IsNullOrEmpty(this.PatchCode))
-                            {
-                                if (string.Compare(this.PatchCode, cachePatchCode, StringComparison.Ordinal) != 0)
-                                {
-                                    stat = CacheFileStatus.Mismatched;
-                                    this.Comment = "Patch code doesn't matched. cached file has package code:" + cachePatchCode + ", but Installer expected:" + this.PatchCode;
-                                }
-                            }
-                            else
-                            {
-                                if (string.IsNullOrEmpty(cachePatchCode) || string.IsNullOrEmpty(this.PatchCode))
-                                {
-                                    stat = CacheFileStatus.Mismatched;
-                                    this.Comment = "At least one of the patch codes is null. cached file has package code:" + cachePatchCode + ", Installer one:" + this.PatchCode;
-                                }
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            stat = CacheFileStatus.Mismatched;
-                            Comment = ex.Message;
-                            Logger.LogError("[Mismatched MSP check failed]" + p.LocalPackage + " \n" + ex.Message);
-                        }
-                        if (stat != CacheFileStatus.Mismatched) stat = CacheFileStatus.OK;
-                    }
-                    else
-                    {
-                        stat = CacheFileStatus.Missing;
-                        Comment = p.LocalPackage + " doesn't exist";
-                    }
-                }
-                else stat = CacheFileStatus.Empty;
+			if (p.SourceList != null)
+			{
+				PackageName = p.SourceList.PackageName;
+				LastUsedSource = p.SourceList.LastUsedSource;
+			}
 
-                this.Status = stat;
+			InstallDate = p.InstallDate;
+			InstallSource = p.InstallSource;
+			IsAdvertised = p.IsAdvertised.ToString();
+			ProductCode = p.ProductCode;
+			ProductName = p.ProductName;
+			Publisher = p.Publisher;
+		}
+		catch (Exception e)
+		{
+			Logger.LogError("myRow:ProductInstallation:" + e.Message);
+		}
+	}
 
-                if (p.SourceList != null)
-                {
-                    this.PackageName = p.SourceList.PackageName;
-                    this.LastUsedSource = p.SourceList.LastUsedSource;
-                }
-                this.InstallDate = p.InstallDate;
-                this.ProductCode = p.ProductCode;
-                this.ProductName = p.DisplayName;
-                this.isPatch = true;
+	/// <summary>
+	///     Add row for MSP package
+	/// </summary>
+	/// <param name="p"></param>
+	public MyRow(PatchInstallation p)
+	{
+		Index = MyData.Index++;
+		try
+		{
+			if (!string.IsNullOrEmpty(p.PatchCode)) PatchCode = p.PatchCode;
+			var stat = CacheFileStatus.Missing;
+			if (!string.IsNullOrEmpty(p.LocalPackage))
+			{
+				if (File.Exists(p.LocalPackage))
+				{
+					try
+					{
+						var cachePatchCode = MsiHelper.GetRevisionNumber(p.LocalPackage);
+						if (!string.IsNullOrEmpty(cachePatchCode) && !string.IsNullOrEmpty(PatchCode))
+						{
+							if (string.Compare(PatchCode, cachePatchCode, StringComparison.Ordinal) != 0)
+							{
+								stat = CacheFileStatus.Mismatched;
+								Comment = "Patch code doesn't matched. cached file has package code:" + cachePatchCode +
+								          ", but Installer expected:" + PatchCode;
+							}
+						}
+						else
+						{
+							if (string.IsNullOrEmpty(cachePatchCode) || string.IsNullOrEmpty(PatchCode))
+							{
+								stat = CacheFileStatus.Mismatched;
+								Comment = "At least one of the patch codes is null. cached file has package code:" +
+								          cachePatchCode + ", Installer one:" + PatchCode;
+							}
+						}
+					}
+					catch (Exception ex)
+					{
+						stat = CacheFileStatus.Mismatched;
+						Comment = ex.Message;
+						Logger.LogError("[Mismatched MSP check failed]" + p.LocalPackage + " \n" + ex.Message);
+					}
 
-                if (!String.IsNullOrEmpty(p.LocalPackage))
-                {
-                    CachedMsiMsp = Path.GetFileName(p.LocalPackage);
-                    if (File.Exists(p.LocalPackage))
-                    {
-                        using (var db = new QDatabase(p.LocalPackage, DatabaseOpenMode.ReadOnly))
-                        {
-                            try { this.CachedMsiMspVersion = db.ExecuteScalar("SELECT `Value` FROM `MsiPatchMetadata` WHERE `Property` = '{0}'", "PatchVersion") as string; } catch { }
-                            try { this.PatchBaselineVersion = db.ExecuteScalar("SELECT `Value` FROM `MsiPatchMetadata` WHERE `Property` = '{0}'", "BaselineVersion") as string; } catch { };
-                            try { this.MoreInfoURL = db.ExecuteScalar("SELECT `Value` FROM `MsiPatchMetadata` WHERE `Property` = '{0}'", "MoreInfoURL") as string; } catch { };
-                        }
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Logger.LogError("myRow:patch:" + e.Message);
-            }
-        }
+					if (stat != CacheFileStatus.Mismatched) stat = CacheFileStatus.Ok;
+				}
+				else
+				{
+					stat = CacheFileStatus.Missing;
+					Comment = p.LocalPackage + " doesn't exist";
+				}
+			}
+			else
+			{
+				stat = CacheFileStatus.Empty;
+			}
 
-        public override string ToString()
-        {
-            string s = "\"" + this.Index.ToString() + "\"";
-            s = s + "\"" + this.Status.ToString() + "\"";
-            if (!String.IsNullOrEmpty(this.PackageName)) s = s + ",\"" + this.PackageName.ToString() + "\"";
-            else s = s + ",\"\"";
+			Status = stat;
 
-            if (!String.IsNullOrEmpty(this.CachedMsiMsp)) s = s + ",\"" + this.CachedMsiMsp.ToString() + "\"";
-            else s = s + ",\"\"";
+			if (p.SourceList != null)
+			{
+				PackageName = p.SourceList.PackageName;
+				LastUsedSource = p.SourceList.LastUsedSource;
+			}
 
-            if (!String.IsNullOrEmpty(this.CachedMsiMspVersion)) s = s + ",\"" + this.CachedMsiMspVersion.ToString() + "\"";
-            else s = s + ",\"\"";
+			InstallDate = p.InstallDate;
+			ProductCode = p.ProductCode;
+			ProductName = p.DisplayName;
+			IsPatch = true;
 
-            if (!String.IsNullOrEmpty(this.ProductVersion)) s = s + ",\"" + this.ProductVersion.ToString() + "\"";
-            else s = s + ",\"\"";
+			if (!string.IsNullOrEmpty(p.LocalPackage))
+			{
+				CachedMsiMsp = Path.GetFileName(p.LocalPackage);
+				if (File.Exists(p.LocalPackage))
+				{
+					using var db = new QDatabase(p.LocalPackage, DatabaseOpenMode.ReadOnly);
+					try
+					{
+						CachedMsiMspVersion =
+							db.ExecuteScalar("SELECT `Value` FROM `MsiPatchMetadata` WHERE `Property` = '{0}'",
+								"PatchVersion") as string;
+					}
+					catch
+					{
+					}
 
-            if (!String.IsNullOrEmpty(this.ProductName)) s = s + ",\"" + this.ProductName.ToString() + "\"";
-            else s = s + ",\"\"";
+					try
+					{
+						PatchBaselineVersion =
+							db.ExecuteScalar("SELECT `Value` FROM `MsiPatchMetadata` WHERE `Property` = '{0}'",
+								"BaselineVersion") as string;
+					}
+					catch
+					{
+					}
 
-            if (!String.IsNullOrEmpty(this.ProductCode)) s = s + ",\"" + this.ProductCode.ToString() + "\"";
-            else s = s + ",\"\"";
+					try
+					{
+						MoreInfoUrl =
+							db.ExecuteScalar("SELECT `Value` FROM `MsiPatchMetadata` WHERE `Property` = '{0}'",
+								"MoreInfoURL") as string;
+					}
+					catch
+					{
+					}
+				}
+			}
+		}
+		catch (Exception e)
+		{
+			Logger.LogError("myRow:patch:" + e.Message);
+		}
+	}
 
-            if (!String.IsNullOrEmpty(this.LastUsedSource)) s = s + ",\"" + this.LastUsedSource.ToString() + "\"";
-            else s = s + ",\"\"";
+	public MyRow(CacheFileStatus status, string nm, string ver, string pn)
+	{
+		Status = status;
+		PackageName = nm;
+		ProductVersion = ver;
+		ProductName = pn;
+	}
 
-            if (!String.IsNullOrEmpty(this.IsAdvertised)) s = s + ",\"" + this.IsAdvertised.ToString() + "\"";
-            else s = s + ",\"\"";
+	public int Index { get; set; }
+	public CacheFileStatus Status { get; set; }
+	public string PackageName { get; set; }
+	public string CachedMsiMsp { get; set; }
+	public string CachedMsiMspVersion { get; set; }
+	public string ProductVersion { get; set; }
+	public string PatchBaselineVersion { get; set; }
+	public string ProductName { get; set; }
+	public string ProductCode { get; set; }
+	public string PackageCode { get; set; } //for MSI
+	public string PatchCode { get; set; } //For msp
+	public string LastUsedSource { get; set; }
+	public string IsAdvertised { get; set; }
+	public string Publisher { get; set; }
+	public DateTime InstallDate { get; set; }
+	public string InstallSource { get; set; }
+	public string MoreInfoUrl { get; set; }
+	public string FixCommand { get; set; }
+	public string Comment { get; set; }
 
-            if (!String.IsNullOrEmpty(this.Publisher)) s = s + ",\"" + this.Publisher.ToString() + "\"";
-            else s = s + ",\"\"";
+	public override string ToString()
+	{
+		var s = "\"" + Index + "\"";
+		s = s + "\"" + Status + "\"";
+		if (!string.IsNullOrEmpty(PackageName)) s = s + ",\"" + PackageName + "\"";
+		else s += ",\"\"";
 
-            s = s + ",\"" + this.InstallDate.ToString() + "\"";
+		if (!string.IsNullOrEmpty(CachedMsiMsp)) s = s + ",\"" + CachedMsiMsp + "\"";
+		else s += ",\"\"";
 
-            if (!String.IsNullOrEmpty(this.InstallSource)) s = s + ",\"" + this.InstallSource.ToString() + "\"";
-            else s = s + ",\"\"";
+		if (!string.IsNullOrEmpty(CachedMsiMspVersion)) s = s + ",\"" + CachedMsiMspVersion + "\"";
+		else s += ",\"\"";
 
-            if (!String.IsNullOrEmpty(this.PatchBaselineVersion)) s = s + ",\"" + this.PatchBaselineVersion.ToString() + "\"";
-            else s = s + ",\"\"";
+		if (!string.IsNullOrEmpty(ProductVersion)) s = s + ",\"" + ProductVersion + "\"";
+		else s += ",\"\"";
 
-            if (!String.IsNullOrEmpty(this.MoreInfoURL)) s = s + ",\"" + this.MoreInfoURL.ToString() + "\"";
-            else s = s + ",\"\"";
+		if (!string.IsNullOrEmpty(ProductName)) s = s + ",\"" + ProductName + "\"";
+		else s += ",\"\"";
 
-            return s;
-        }
+		if (!string.IsNullOrEmpty(ProductCode)) s = s + ",\"" + ProductCode + "\"";
+		else s += ",\"\"";
 
-        public myRow(CacheFileStatus status, string nm, string ver, string pn)
-        {
-            Status = status;
-            PackageName = nm;
-            ProductVersion = ver;
-            ProductName = pn;
-        }
-    }
+		if (!string.IsNullOrEmpty(LastUsedSource)) s = s + ",\"" + LastUsedSource + "\"";
+		else s += ",\"\"";
+
+		if (!string.IsNullOrEmpty(IsAdvertised)) s = s + ",\"" + IsAdvertised + "\"";
+		else s += ",\"\"";
+
+		if (!string.IsNullOrEmpty(Publisher)) s = s + ",\"" + Publisher + "\"";
+		else s += ",\"\"";
+
+		s = s + ",\"" + InstallDate + "\"";
+
+		if (!string.IsNullOrEmpty(InstallSource)) s = s + ",\"" + InstallSource + "\"";
+		else s += ",\"\"";
+
+		if (!string.IsNullOrEmpty(PatchBaselineVersion)) s = s + ",\"" + PatchBaselineVersion + "\"";
+		else s += ",\"\"";
+
+		if (!string.IsNullOrEmpty(MoreInfoUrl)) s = s + ",\"" + MoreInfoUrl + "\"";
+		else s += ",\"\"";
+
+		return s;
+	}
 }

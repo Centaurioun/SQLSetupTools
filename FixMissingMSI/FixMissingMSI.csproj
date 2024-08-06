@@ -1,36 +1,36 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net6.0-windows</TargetFramework>
-    <RootNamespace>FixMissingMSI</RootNamespace>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <UseWindowsForms>true</UseWindowsForms>
-  </PropertyGroup>
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net6.0-windows</TargetFramework>
+        <RootNamespace>FixMissingMSI</RootNamespace>
+        <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+        <UseWindowsForms>true</UseWindowsForms>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <COMReference Include="{215d64d2-031c-33c7-96e3-61794cd1ee61}">
-      <WrapperTool>tlbimp</WrapperTool>
-      <VersionMinor>4</VersionMinor>
-      <VersionMajor>2</VersionMajor>
-      <Guid>215d64d2-031c-33c7-96e3-61794cd1ee61</Guid>
-    </COMReference>
-  </ItemGroup>
+    <ItemGroup>
+        <COMReference Include="{215d64d2-031c-33c7-96e3-61794cd1ee61}">
+            <WrapperTool>tlbimp</WrapperTool>
+            <VersionMinor>4</VersionMinor>
+            <VersionMajor>2</VersionMajor>
+            <Guid>215d64d2-031c-33c7-96e3-61794cd1ee61</Guid>
+        </COMReference>
+    </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0" />
-    <PackageReference Include="System.Resources.Extensions" Version="6.0.0" />
-    <PackageReference Include="System.Windows.Extensions" Version="6.0.0" />
-    <PackageReference Include="WixToolset.Dtf.Compression" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Compression.Cab" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Compression.Zip" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.Resources" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Linq" Version="5.0.1" />
-    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Package" Version="5.0.1" />
-  </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0"/>
+        <PackageReference Include="System.Resources.Extensions" Version="6.0.0"/>
+        <PackageReference Include="System.Windows.Extensions" Version="6.0.0"/>
+        <PackageReference Include="WixToolset.Dtf.Compression" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Compression.Cab" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Compression.Zip" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.Resources" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Linq" Version="5.0.1"/>
+        <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Package" Version="5.0.1"/>
+    </ItemGroup>
 
-  <ItemGroup>
-    <Reference Include="System.Windows.Forms" />
-  </ItemGroup>
+    <ItemGroup>
+        <Reference Include="System.Windows.Forms"/>
+    </ItemGroup>
 </Project>

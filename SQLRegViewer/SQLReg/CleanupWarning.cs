@@ -1,37 +1,31 @@
 ﻿using System;
-
 using System.Windows.Forms;
 
-namespace SQLReg
+namespace SQLReg;
+
+public partial class CleanupWarning : Form
 {
-    public partial class CleanupWarning : Form
-    {
-        public CleanupWarning()
-        {
-            InitializeComponent();
-        }
+	public CleanupWarning()
+	{
+		InitializeComponent();
+	}
 
-        private void CleanupWarning_Load(object sender, EventArgs e)
-        {
-          
-        }
+	private void CleanupWarning_Load(object sender, EventArgs e)
+	{
+	}
 
-        private void btnIUnderstand_Click(object sender, EventArgs e)
-        {
-            
-            this.DialogResult = DialogResult.OK;
+	private void btnIUnderstand_Click(object sender, EventArgs e)
+	{
+		DialogResult = DialogResult.OK;
+	}
 
-        }
+	private void ckboxShowAgain_CheckedChanged(object sender, EventArgs e)
+	{
+		Controller.ShowWarning = !ckboxShowAgain.Checked;
+	}
 
-        private void ckboxShowAgain_CheckedChanged(object sender, EventArgs e)
-        {
-            if (ckboxShowAgain.Checked) Controller.ShowWarning = false;
-            else Controller.ShowWarning = true;
-        }
-
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-             this.DialogResult = DialogResult.Cancel;
-        }
-    }
+	private void btnCancel_Click(object sender, EventArgs e)
+	{
+		DialogResult = DialogResult.Cancel;
+	}
 }
