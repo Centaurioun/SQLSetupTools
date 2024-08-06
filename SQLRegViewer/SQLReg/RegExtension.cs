@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
 using Microsoft.Win32;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
@@ -13,7 +10,6 @@ namespace SQLReg
 {
     public static class RegistryExtensions
     {
-
         public enum RegistryHiveType
         {
             X86,
@@ -21,19 +17,18 @@ namespace SQLReg
         }
 
         static Dictionary<RegistryHive, UIntPtr> _hiveKeys = new Dictionary<RegistryHive, UIntPtr> {
-        { RegistryHive.ClassesRoot, new UIntPtr(0x80000000u) },
-        { RegistryHive.CurrentConfig, new UIntPtr(0x80000005u) },
-        { RegistryHive.CurrentUser, new UIntPtr(0x80000001u) },
-        { RegistryHive.DynData, new UIntPtr(0x80000006u) },
-        { RegistryHive.LocalMachine, new UIntPtr(0x80000002u) },
-        { RegistryHive.PerformanceData, new UIntPtr(0x80000004u) },
-        { RegistryHive.Users, new UIntPtr(0x80000003u) }
-    };
+            { RegistryHive.ClassesRoot, new UIntPtr(0x80000000u) },
+            { RegistryHive.CurrentConfig, new UIntPtr(0x80000005u) },
+            { RegistryHive.CurrentUser, new UIntPtr(0x80000001u) },
+            { RegistryHive.LocalMachine, new UIntPtr(0x80000002u) },
+            { RegistryHive.PerformanceData, new UIntPtr(0x80000004u) },
+            { RegistryHive.Users, new UIntPtr(0x80000003u) }
+        };
 
         static Dictionary<RegistryHiveType, RegistryAccessMask> _accessMasks = new Dictionary<RegistryHiveType, RegistryAccessMask> {
-        { RegistryHiveType.X64, RegistryAccessMask.Wow6464 },
-        { RegistryHiveType.X86, RegistryAccessMask.WoW6432 }
-    };
+            { RegistryHiveType.X64, RegistryAccessMask.Wow6464 },
+            { RegistryHiveType.X86, RegistryAccessMask.WoW6432 }
+        };
 
         [Flags]
         public enum RegistryAccessMask

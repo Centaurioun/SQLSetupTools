@@ -2,15 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
- 
-using Microsoft.Deployment.WindowsInstaller;
-using Microsoft.Deployment.WindowsInstaller.Linq;
-using Microsoft.Deployment.WindowsInstaller.Package;
+
+using WixToolset.Dtf.WindowsInstaller;
+using WixToolset.Dtf.WindowsInstaller.Linq;
 using System.Runtime.InteropServices;
 
 namespace FixMissingMSI
 {
-   public static class MSIHelper
+    public static class MSIHelper
     {
 
         public const uint ERROR_SUCCESS = 0;
@@ -38,7 +37,7 @@ namespace FixMissingMSI
         {
             //List<string> products = new List<string>();
 
-            return Microsoft.Deployment.WindowsInstaller.ProductInstallation.GetProducts(null, null, UserContexts.All);
+            return WixToolset.Dtf.WindowsInstaller.ProductInstallation.GetProducts(null, null, UserContexts.All);
            
 
 

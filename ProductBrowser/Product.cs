@@ -1,13 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
- 
-using System.IO;
-using Microsoft.Deployment.WindowsInstaller;
-using Microsoft.Deployment.WindowsInstaller.Linq;
-using Microsoft.Deployment.WindowsInstaller.Package;
-using Microsoft.Win32;
+using WixToolset.Dtf.WindowsInstaller;
 using System.Windows.Forms;
 
 

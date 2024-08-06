@@ -1,15 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
- 
+
 using System.ComponentModel;
-using System.Text.RegularExpressions;
 using FixMissingMSI.Collections.Generic;
 
 namespace FixMissingMSI
 {
-     
+
     public class SortableBindingList<T> : BindingList<T>
     {
         private readonly Dictionary<Type, PropertyComparer<T>> comparers;

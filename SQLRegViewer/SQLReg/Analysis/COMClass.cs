@@ -1,14 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
- 
+
 using System.IO;
 using Microsoft.Win32;
 
 namespace SQLReg.Analysis
 {
-   public class COMClass
+    public class COMClass
     {
 
         public static void Add()

@@ -1,14 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
- using Microsoft.Deployment.WindowsInstaller;
-using Microsoft.Deployment.WindowsInstaller.Linq;
-using Microsoft.Deployment.WindowsInstaller.Package;
+using WixToolset.Dtf.WindowsInstaller;
 
 namespace FixMissingMSI
 {
-   public class SQLProduct
+    public class SQLProduct
     {
         public static Dictionary<String, String> VersionMap
             = new Dictionary<string, string>()
