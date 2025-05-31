@@ -1,153 +1,51 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{08E19DA2-0C39-42BE-89F9-9D68EEF6DB04}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>FixMissingMSI</RootNamespace>
     <AssemblyName>FixMissingMSI</AssemblyName>
-    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <TargetFrameworkProfile />
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- Assembly information from original AssemblyInfo.cs -->
+    <Company></Company> <!-- Corresponds to [assembly: AssemblyCompany("")] -->
+    <Product>FixMissingMSI</Product> <!-- Corresponds to [assembly: AssemblyProduct("FixMissingMSI")] -->
+    <Copyright>Copyright © 2017</Copyright> <!-- Corresponds to [assembly: AssemblyCopyright("Copyright © 2017")] -->
+    <Version>2.2.1.0</Version> <!-- Corresponds to [assembly: AssemblyVersion("2.2.1.0")] -->
+    <AssemblyTitle>FixMissingMSI</AssemblyTitle> <!-- Corresponds to [assembly: AssemblyTitle("FixMissingMSI")] -->
+    <AssemblyTrademark>By Simon Su,Microsoft</AssemblyTrademark> <!-- Corresponds to [assembly: AssemblyTrademark("By Simon Su,Microsoft")] -->
+    <!-- AssemblyDescription and AssemblyConfiguration were empty in original AssemblyInfo.cs, can be omitted or added here if desired. -->
+    <!-- AssemblyFileVersion will default to AssemblyVersion (Version property) if not specified. -->
+    <!-- ComVisible(false) is default for .NET SDK projects. -->
+    <!-- Guid from AssemblyInfo.cs (08e19da2-0c39-42be-89f9-9d68eef6db04) is typically not needed in the project file unless the project exposes COM components, which is not the case here. -->
+
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="Microsoft.Deployment.WindowsInstaller">
-      <HintPath>wix\Microsoft.Deployment.WindowsInstaller.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Deployment.WindowsInstaller.Linq">
-      <HintPath>wix\Microsoft.Deployment.WindowsInstaller.Linq.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Deployment.WindowsInstaller.Package">
-      <HintPath>wix\Microsoft.Deployment.WindowsInstaller.Package.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="FindWhat.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FindWhat.Designer.cs">
-      <DependentUpon>FindWhat.cs</DependentUpon>
-    </Compile>
-    <Compile Include="myData.cs" />
-    <Compile Include="Form1.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Logger.cs" />
-    <Compile Include="MSIHelper.cs" />
-    <Compile Include="MSIPackage.cs" />
-    <Compile Include="myFind.cs" />
-    <Compile Include="myRow.cs" />
-    <Compile Include="Output.cs" />
-    <Compile Include="Program.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="PropertyComparer.cs" />
-    <Compile Include="ScanForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ScanForm.Designer.cs">
-      <DependentUpon>ScanForm.cs</DependentUpon>
-    </Compile>
-    <Compile Include="SortableBindingList.cs" />
-    <Compile Include="SQLProduct.cs" />
-    <Compile Include="Utility.cs" />
-    <EmbeddedResource Include="FindWhat.resx">
-      <DependentUpon>FindWhat.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Form1.resx">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <EmbeddedResource Include="ScanForm.resx">
-      <DependentUpon>ScanForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <None Include="app.manifest">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Manual\FixMissingMSI Readme.pdf">
+    <!-- Manual file inclusion, if not automatically picked up or needs specific metadata -->
+    <None Update="Manual\FixMissingMSI Readme.pdf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Include="Properties\Settings.settings">
+
+    <!-- Settings file handling -->
+    <None Update="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <Compile Include="Properties\Settings.Designer.cs">
+    <Compile Update="Properties\Settings.Designer.cs">
       <AutoGen>True</AutoGen>
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
   </ItemGroup>
+
   <ItemGroup>
-    <None Include="App.config">
-      <SubType>Designer</SubType>
-    </None>
+    <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="6.0.0" />
+    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Package" Version="6.0.0" />
+    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Linq" Version="6.0.0" />
   </ItemGroup>
-  <ItemGroup>
-    <COMReference Include="WindowsInstaller">
-      <Guid>{000C1092-0000-0000-C000-000000000046}</Guid>
-      <VersionMajor>1</VersionMajor>
-      <VersionMinor>0</VersionMinor>
-      <Lcid>1033</Lcid>
-      <WrapperTool>tlbimp</WrapperTool>
-      <Isolated>False</Isolated>
-      <EmbedInteropTypes>True</EmbedInteropTypes>
-    </COMReference>
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+
 </Project>

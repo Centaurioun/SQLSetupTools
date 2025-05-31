@@ -14,8 +14,7 @@ namespace FixMissingMSI
         [STAThread]
         static void Main()
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            ApplicationConfiguration.Initialize(); // New API for .NET Core WinForms
             Application.Run(new Form1());
         }
     }

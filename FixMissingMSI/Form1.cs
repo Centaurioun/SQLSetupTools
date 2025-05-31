@@ -195,12 +195,7 @@ namespace FixMissingMSI
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            typeof(DataGridView).InvokeMember(
-            "DoubleBuffered",
-            BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.SetProperty,
-            null,
-            dataGridView1,
-            new object[] { true });
+            dataGridView1.DoubleBuffered = true;
         }
 
 
