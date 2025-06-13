@@ -39,15 +39,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.Deployment.WindowsInstaller">
-      <HintPath>wix\Microsoft.Deployment.WindowsInstaller.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Deployment.WindowsInstaller.Linq">
-      <HintPath>wix\Microsoft.Deployment.WindowsInstaller.Linq.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Deployment.WindowsInstaller.Package">
-      <HintPath>wix\Microsoft.Deployment.WindowsInstaller.Package.dll</HintPath>
-    </Reference>
+    <Reference Include="Microsoft.Deployment.WindowsInstaller" />
+    <Reference Include="Microsoft.Deployment.WindowsInstaller.Linq" />
+    <Reference Include="Microsoft.Deployment.WindowsInstaller.Package" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -141,6 +135,14 @@
       <Isolated>False</Isolated>
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="6.0.1" />
+    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Linq" Version="6.0.1" />
+    <PackageReference Include="WixToolset.Dtf.WindowsInstaller.Package" Version="6.0.1" />
+    <PackageReference Include="WixToolset.Dtf.Compression" Version="6.0.1" />
+    <PackageReference Include="WixToolset.Dtf.Compression.Cab" Version="6.0.1" />
+    <PackageReference Include="WixToolset.Dtf.Compression.Zip" Version="6.0.1" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
