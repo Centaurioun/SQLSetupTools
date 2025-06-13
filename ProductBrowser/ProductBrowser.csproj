@@ -8,9 +8,6 @@
     <ApplicationIcon>imageres_111.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.Deployment.WindowsInstaller" />
-    <Reference Include="Microsoft.Deployment.WindowsInstaller.Linq" />
-    <Reference Include="Microsoft.Deployment.WindowsInstaller.Package" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
