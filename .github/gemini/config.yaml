@@ -1,0 +1,34 @@
+# $schema: "http://json-schema.org/draft-07/schema#"
+# title: RepoConfig
+# description: Configuration for Gemini Code Assist on a repository.
+
+# Enables fun features such as a poem in the initial pull request summary.
+have_fun: true
+
+# A list of glob patterns for files and directories to ignore.
+# Useful for ignoring auto-generated files, lock files, etc.
+# Example: ['dist/**', '**/packages-lock.json']
+ignore_patterns: []
+
+# Configuration for code reviews.
+code_review:
+  # Disables Gemini from acting on pull requests. Set to false to enable reviews.
+  disable: false
+
+  # The minimum severity of review comments to post.
+  # Set to LOW to see all feedback, which is helpful for learning.
+  comment_severity_threshold: LOW
+
+  # The maximum number of review comments. Use -1 for unlimited.
+  max_review_comments: -1
+
+  # Configuration for pull request 'opened' events.
+  pull_request_opened:
+    # Set to false to keep the PR conversation cleaner.
+    help: false
+
+    # Posts a PR summary when the PR is opened.
+    summary: true
+
+    # Posts a code review when the PR is opened.
+    code_review: true
