@@ -1,0 +1,43 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+# title: A human-readable name for this configuration
+title: RepoConfig
+# description: Explains what this file configures
+description: Configuration for Gemini Code Assist on the SQLSetupTools repository.
+
+# Toggle “fun” features—poems, jokes, playful language.
+# true: Gemini may add lighthearted remarks.
+# false: Strictly technical, no poems or jokes.
+have_fun: false
+
+# Glob patterns for files/directories to ignore in reviews.
+# Keeps the bot focused on your source code.
+ignore_patterns:
+  - "**/bin/**"     # Exclude compiled binaries
+  - "**/obj/**"     # Exclude intermediate build files
+  - "**/.vs/**"     # Exclude Visual Studio config folders
+  - "**/*.zip"      # Exclude ZIP archives
+  - "**/*.exe"      # Exclude executables
+  - "**/*.dll"      # Exclude dynamic link libraries
+  - "**/*.msi"      # Exclude installer packages
+
+code_review:
+  # Master switch for pull-request reviews:
+  # false = reviews enabled; true = reviews disabled.
+  disable: false
+
+  # Minimum severity of issues to report:
+  # - LOW: include style and best practices
+  # - MEDIUM: only potential bugs
+  # - HIGH: only critical errors
+  comment_severity_threshold: LOW
+
+  # Max number of comments per review; -1 = no limit.
+  max_review_comments: -1
+
+  pull_request_opened:
+    # Post a snippet of helpful /gemini commands on PR open
+    help: true
+    # Post a high-level summary of the PR on open
+    summary: true
+    # Immediately run a full code review on PR open
+    code_review: true
